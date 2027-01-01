@@ -1,30 +1,86 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import axios from 'axios'
 import { AI_URL } from '../api'
-import { TAB_COLORS } from '../theme'
 import { Bi } from '../EnglishHint'
+import { useEnglishHint } from '../englishHintContext'
+import { STRINGS } from '../i18n'
 
-const ACCENT = TAB_COLORS.chat.accent
-const ACCENT_TINT = TAB_COLORS.chat.tint
+const POSES = {
+  wave: '/character/dokev-wave.webp',
+  present: '/character/dokev-present.webp',
+  thumb: '/character/dokev-thumb.webp',
+  point: '/character/dokev-point.webp',
+}
 
-function speak(text) {
-  if (!('speechSynthesis' in window)) return
+// 선택한 보조 언어 -> 음성인식 언어 코드
+const SPEECH_LANGS = {
+  ko: 'ko-KR', en: 'en-US', vi: 'vi-VN', id: 'id-ID',
+  th: 'th-TH', zh: 'zh-CN', ja: 'ja-JP',
+}
+
+function speak(text, onEnd) {
+  if (!('speechSynthesis' in window)) { onEnd?.(); return }
   window.speechSynthesis.cancel()
   const utterance = new SpeechSynthesisUtterance(text)
   utterance.lang = 'ko-KR'
   utterance.rate = 0.9
+  if (onEnd) {
+    utterance.onend = onEnd
+    utterance.onerror = onEnd
+  }
   window.speechSynthesis.speak(utterance)
 }
 
 function CharacterChat() {
+  const { lang } = useEnglishHint()
   const inputRef = useRef(null)
+  const listRef = useRef(null)
+  const recognitionRef = useRef(null)
   const [input, setInput] = useState('')
   const [language, setLanguage] = useState('')
   const [messages, setMessages] = useState([])
   const [isSending, setIsSending] = useState(false)
   const [error, setError] = useState('')
+  const [pose, setPose] = useState('wave')
+  const [isListening, setIsListening] = useState(false)
+  const [isSpeaking, setIsSpeaking] = useState(false)
+  const [voiceReply, setVoiceReply] = useState(
+    () => localStorage.getItem('ktalk.chatVoice') !== 'off'
+  )
+  const [micError, setMicError] = useState('')
   // key: "msgIdx-pIdx" -> 'loading' | 'error' | { url, title }
   const [videoLookup, setVideoLookup] = useState({})
+
+  const SpeechRecognition =
+    typeof window !== 'undefined'
+      ? window.SpeechRecognition || window.webkitSpeechRecognition
+      : null
+  const micSupported = Boolean(SpeechRecognition)
+
+  const t = (key) => STRINGS[key]?.[lang] || STRINGS[key]?.en || ''
+
+  // 말풍선이 쌓이면 아래로 스크롤
+  useEffect(() => {
+    listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' })
+  }, [messages, isSending])
+
+  // 화면을 떠나면 음성/인식 정리
+  useEffect(() => () => {
+    recognitionRef.current?.abort?.()
+    window.speechSynthesis?.cancel?.()
+  }, [])
+
+  const toggleVoiceReply = () => {
+    setVoiceReply((prev) => {
+      const next = !prev
+      localStorage.setItem('ktalk.chatVoice', next ? 'on' : 'off')
+      if (!next) {
+        window.speechSynthesis?.cancel?.()
+        setIsSpeaking(false)
+      }
+      return next
+    })
+  }
 
   const handleFindVideo = async (msgIdx, pIdx, source) => {
     const key = `${msgIdx}-${pIdx}`
@@ -51,16 +107,15 @@ function CharacterChat() {
     }
   }
 
-  const handleSend = async (e) => {
-    e.preventDefault()
-    const text = input.trim()
-    if (!text) return
+  const sendText = async (rawText) => {
+    const text = rawText.trim()
+    if (!text || isSending) return
 
-    const userMessage = { role: 'user', text }
-    setMessages((prev) => [...prev, userMessage])
+    setMessages((prev) => [...prev, { role: 'user', text }])
     setInput('')
     setIsSending(true)
     setError('')
+    setPose('present')
 
     try {
       const response = await axios.post(`${AI_URL}/phrase-match`, {
@@ -71,79 +126,156 @@ function CharacterChat() {
       })
       const data = response.data
       setMessages((prev) => [...prev, { role: 'character', data }])
+      setPose('thumb')
+      const firstPhrase = data.phrases?.[0]?.korean
+      if (voiceReply && firstPhrase) {
+        setIsSpeaking(true)
+        speak(firstPhrase, () => setIsSpeaking(false))
+      }
     } catch (err) {
+      setPose('point')
       setError(
           err.response?.data?.message ||
-          'K-드라마 캐릭터가 응답하지 못했습니다. Gemini API 키가 설정되어 있는지 확인해주세요.'
+          '도케비가 응답하지 못했습니다. Gemini API 키가 설정되어 있는지 확인해주세요.'
       )
     } finally {
       setIsSending(false)
     }
   }
 
+  const handleSend = (e) => {
+    e.preventDefault()
+    sendText(input)
+  }
+
+  const startListening = () => {
+    if (!micSupported || isListening || isSending) return
+    setMicError('')
+    window.speechSynthesis?.cancel?.()
+    setIsSpeaking(false)
+
+    const recognition = new SpeechRecognition()
+    recognitionRef.current = recognition
+    recognition.lang = SPEECH_LANGS[lang] || 'ko-KR'
+    recognition.interimResults = true
+    recognition.continuous = false
+
+    let finalText = ''
+    recognition.onresult = (event) => {
+      let interim = ''
+      for (const result of event.results) {
+        if (result.isFinal) finalText += result[0].transcript
+        else interim += result[0].transcript
+      }
+      setInput(finalText || interim)
+    }
+    recognition.onerror = (event) => {
+      setIsListening(false)
+      if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+        setMicError(t('chatMicDenied'))
+      } else if (event.error !== 'aborted') {
+        setMicError(t('chatMicError'))
+      }
+    }
+    recognition.onend = () => {
+      setIsListening(false)
+      if (finalText.trim()) sendText(finalText)
+    }
+
+    try {
+      recognition.start()
+      setIsListening(true)
+      setPose('present')
+    } catch (err) {
+      setMicError(t('chatMicError'))
+    }
+  }
+
+  const stopListening = () => {
+    recognitionRef.current?.stop?.()
+  }
+
   return (
-      <div>
-        <div style={{ padding: '20px', border: '2px solid ' + ACCENT, borderRadius: '8px', backgroundColor: ACCENT_TINT, marginBottom: '20px' }}>
-          <h2>💬 AI Character Chat</h2>
-          <p><Bi en="Type what you want to say and we will find similar Korean expressions from real K-POP and K-drama lines.">하고 싶은 말을 입력하면, K-POP/K-드라마 속 실제 대사로 비슷한 한국어 표현을 찾아드려요.</Bi></p>
+      <div className="dokev-chat">
+        <div className="dokev-chat-stage">
+          <div className={`dokev-chat-character${isSpeaking ? ' speaking' : ''}${isListening ? ' listening' : ''}`}>
+            {Object.entries(POSES).map(([name, src]) => (
+                <img
+                    key={name}
+                    src={src}
+                    alt={name === pose ? '도케비' : ''}
+                    aria-hidden={name !== pose}
+                    className={name === pose ? 'active' : ''}
+                    draggable="false"
+                />
+            ))}
+          </div>
+          <div className="dokev-chat-stage-text">
+            <h2><Bi k="chatTitle">도케비와 대화하기</Bi></h2>
+            <p><Bi k="chatDesc">하고 싶은 말을 말하거나 입력하면, 도케비가 K-POP/K-드라마 속 실제 대사로 비슷한 한국어 표현을 찾아줘요.</Bi></p>
+            <button
+                type="button"
+                className="dokev-voice-toggle"
+                onClick={toggleVoiceReply}
+                aria-pressed={voiceReply}
+            >
+              {voiceReply ? '🔊' : '🔇'} <Bi k={voiceReply ? 'chatVoiceOn' : 'chatVoiceOff'}>{voiceReply ? '음성 답변 켜짐' : '음성 답변 꺼짐'}</Bi>
+            </button>
+          </div>
         </div>
 
-        <div style={{ border: '1px solid #ddd', borderRadius: '8px', padding: '20px', minHeight: '200px', marginBottom: '15px' }}>
-          {messages.length === 0 && (
-              <p
-                  style={{ color: '#999', cursor: 'text' }}
-                  onClick={() => inputRef.current?.focus()}
-              >
-                <Bi en="Try typing: 'I miss you so much'">예: "I miss you so much" 라고 입력해보세요.</Bi>
-              </p>
-          )}
+        <div className="dokev-chat-list" ref={listRef}>
+          {/* 첫 인사 말풍선 */}
+          <div className="dokev-row character">
+            <img className="dokev-avatar" src={POSES.wave} alt="" />
+            <div className="dokev-bubble character">
+              <Bi k="chatGreeting">안녕! 나는 도케비야. 궁금한 한국어 표현을 음성으로든 글로든 물어봐!</Bi>
+              {messages.length === 0 && (
+                  <div
+                      className="dokev-example"
+                      onClick={() => inputRef.current?.focus()}
+                  >
+                    <Bi k="chatExample">예: "I miss you so much" 라고 말해보세요.</Bi>
+                  </div>
+              )}
+            </div>
+          </div>
+
           {messages.map((msg, idx) => (
-              <div key={idx} style={{ marginBottom: '15px' }}>
-                {msg.role === 'user' ? (
-                    <div style={{ textAlign: 'right' }}>
-                      <span style={{
-                        display: 'inline-block', padding: '10px 15px', borderRadius: '16px',
-                        backgroundColor: ACCENT, color: 'white', maxWidth: '70%'
-                      }}>
-                        {msg.text}
-                      </span>
-                    </div>
-                ) : (
-                    <div>
-                      <div style={{ fontSize: '12px', color: '#999', marginBottom: '5px' }}>
+              msg.role === 'user' ? (
+                  <div key={idx} className="dokev-row user">
+                    <div className="dokev-bubble user">{msg.text}</div>
+                  </div>
+              ) : (
+                  <div key={idx} className="dokev-row character">
+                    <img className="dokev-avatar" src={POSES.thumb} alt="" />
+                    <div className="dokev-bubble character wide">
+                      <div className="dokev-detected">
                         감지된 언어: {msg.data.detectedLanguage}
                       </div>
                       {msg.data.phrases?.map((phrase, pIdx) => (
-                          <div key={pIdx} style={{
-                            padding: '12px 15px', marginBottom: '8px', borderRadius: '12px',
-                            backgroundColor: '#e9ecef', maxWidth: '80%'
-                          }}>
-                            <div style={{ fontSize: '18px', fontWeight: 'bold' }}>
+                          <div key={pIdx} className="dokev-phrase">
+                            <div className="dokev-phrase-korean">
                               {phrase.korean}
-                              <button onClick={() => speak(phrase.korean)}
-                                      style={{ marginLeft: '8px', border: 'none', background: 'none', cursor: 'pointer' }}>
+                              <button onClick={() => speak(phrase.korean)} aria-label="듣기">
                                 🔊
                               </button>
                             </div>
-                            <div style={{ fontSize: '13px', color: '#666' }}>{phrase.romanization}</div>
-                            <div style={{ fontSize: '14px', marginTop: '4px' }}>{phrase.meaning}</div>
-                            <div style={{ fontSize: '12px', color: ACCENT, marginTop: '4px' }}>
+                            <div className="dokev-phrase-roman">{phrase.romanization}</div>
+                            <div className="dokev-phrase-meaning">{phrase.meaning}</div>
+                            <div className="dokev-phrase-source">
                               🎵 {phrase.source} ({phrase.sourceType})
                             </div>
-                            <div style={{ fontSize: '12px', color: '#999', marginTop: '4px' }}>
+                            <div className="dokev-phrase-context">
                               {phrase.usageContext}
                             </div>
-                            <div style={{ marginTop: '8px' }}>
+                            <div className="dokev-phrase-video">
                               {(() => {
                                 const found = videoLookup[`${idx}-${pIdx}`]
                                 if (found && typeof found === 'object') {
                                   return (
                                       <a href={found.url} target="_blank" rel="noopener noreferrer"
-                                         style={{
-                                           display: 'inline-block', padding: '4px 10px', fontSize: '12px',
-                                           backgroundColor: '#dc3545', color: 'white', border: '1px solid #dc3545',
-                                           borderRadius: '12px', textDecoration: 'none'
-                                         }}>
+                                         className="dokev-video-link">
                                         ▶ 유튜브에서 열기
                                       </a>
                                   )
@@ -152,17 +284,13 @@ function CharacterChat() {
                                     <button
                                         onClick={() => handleFindVideo(idx, pIdx, phrase.source)}
                                         disabled={found === 'loading'}
-                                        style={{
-                                          padding: '4px 10px', fontSize: '12px', cursor: 'pointer',
-                                          backgroundColor: '#fff', color: '#dc3545', border: '1px solid #dc3545',
-                                          borderRadius: '12px'
-                                        }}>
+                                        className="dokev-video-button">
                                       {found === 'loading' ? '검색 중...' : '🎬 유튜브에서 보기'}
                                     </button>
                                 )
                               })()}
                               {videoLookup[`${idx}-${pIdx}`] === 'error' && (
-                                  <span style={{ marginLeft: '8px', fontSize: '12px', color: '#dc3545' }}>
+                                  <span className="dokev-video-error">
                                     영상을 찾지 못했습니다
                                   </span>
                               )}
@@ -170,32 +298,52 @@ function CharacterChat() {
                           </div>
                       ))}
                     </div>
-                )}
-              </div>
+                  </div>
+              )
           ))}
-          {isSending && <p style={{ color: '#999' }}><Bi en="The character is finding expressions...">캐릭터가 표현을 찾는 중...</Bi></p>}
-          {error && <p style={{ color: '#dc3545' }}>⚠ {error}</p>}
+          {isSending && (
+              <div className="dokev-row character">
+                <img className="dokev-avatar" src={POSES.present} alt="" />
+                <div className="dokev-bubble character dokev-thinking">
+                  <Bi k="chatThinking">도케비가 표현을 찾는 중...</Bi>
+                </div>
+              </div>
+          )}
+          {error && <p className="dokev-error">⚠ {error}</p>}
+          {micError && <p className="dokev-error">🎙️ {micError}</p>}
         </div>
 
-        <form onSubmit={handleSend} style={{ display: 'flex', gap: '10px' }}>
-          <select value={language} onChange={(e) => setLanguage(e.target.value)} style={{ padding: '10px' }}>
+        <form onSubmit={handleSend} className="dokev-chat-form">
+          <select value={language} onChange={(e) => setLanguage(e.target.value)} aria-label="입력 언어">
             <option value="">자동 감지 (Auto)</option>
             <option value="en">English</option>
             <option value="ja">日本語</option>
             <option value="zh">中文</option>
             <option value="es">Español</option>
+            <option value="vi">Tiếng Việt</option>
           </select>
           <input
               ref={inputRef}
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="하고 싶은 말을 입력하세요..."
-              style={{ flex: 1, padding: '10px', fontSize: '16px' }}
+              placeholder={lang === 'ko' ? '하고 싶은 말을 입력하거나 말해보세요...' : t('chatPlaceholder')}
               disabled={isSending}
           />
-          <button type="submit" disabled={isSending}
-                  style={{ padding: '10px 20px', cursor: 'pointer', backgroundColor: ACCENT, color: 'white', border: 'none', borderRadius: '4px' }}>
+          {micSupported && (
+              <button
+                  type="button"
+                  className={`dokev-mic-button${isListening ? ' listening' : ''}`}
+                  onClick={isListening ? stopListening : startListening}
+                  disabled={isSending}
+                  aria-pressed={isListening}
+                  aria-label={isListening ? t('chatListening') : t('chatMic')}
+              >
+                🎙️
+                <span>{isListening ? <Bi k="chatListening">듣는 중... 말해보세요</Bi> : <Bi k="chatMic">말하기</Bi>}</span>
+              </button>
+          )}
+          <button type="submit" disabled={isSending} className="dokev-send-button">
             <Bi en="Send">보내기</Bi>
           </button>
         </form>
