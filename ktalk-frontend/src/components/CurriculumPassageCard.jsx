@@ -3,6 +3,7 @@ import axios from 'axios'
 import { API_BASE, authHeaders } from '../api'
 import ClickableKorean from './ClickableKorean'
 import CurriculumProblemCard from './CurriculumProblemCard'
+import { parseDialogueSegments, speakSegmentsBrowser, cancelBrowserTts } from '../ttsFallback'
 
 const CURRICULUM_URL = `${API_BASE}/api/curriculum`
 
@@ -24,20 +25,24 @@ function playSegmentsSequentially(segments) {
  */
 function CurriculumPassageCard({ passage, index }) {
   const [playing, setPlaying] = useState(false)
-  const [audioError, setAudioError] = useState('')
 
   const handlePlay = async () => {
+    if (playing) {
+      cancelBrowserTts()
+      setPlaying(false)
+      return
+    }
     setPlaying(true)
-    setAudioError('')
     try {
       const res = await axios.get(`${CURRICULUM_URL}/passages/${passage.id}/audio`, { headers: authHeaders() })
-      if (res.data?.success) {
+      if (res.data?.success && res.data.data?.length) {
         await playSegmentsSequentially(res.data.data)
       } else {
-        setAudioError(res.data?.message || '음성을 만들지 못했어요.')
+        // 서버 TTS 실패 시 브라우저 내장 음성으로 폴백 (오류 문구 표시 안 함)
+        await speakSegmentsBrowser(parseDialogueSegments(passage.passageText))
       }
     } catch (err) {
-      setAudioError(err.response?.data?.message || '음성을 만들지 못했어요.')
+      await speakSegmentsBrowser(parseDialogueSegments(passage.passageText))
     } finally {
       setPlaying(false)
     }
@@ -57,18 +62,15 @@ function CurriculumPassageCard({ passage, index }) {
           <button
             type="button"
             onClick={handlePlay}
-            disabled={playing}
             style={{
-              border: 'none', background: 'none', cursor: playing ? 'not-allowed' : 'pointer',
+              border: 'none', background: 'none', cursor: 'pointer',
               fontSize: '13px', color: '#2563eb', padding: 0,
             }}
           >
-            {playing ? '🔊 재생 중...' : '🔊 대화 듣기'}
+            {playing ? '⏹ 중지' : '🔊 대화 듣기'}
           </button>
         )}
       </div>
-
-      {audioError && <p style={{ color: '#dc3545', fontSize: '12px' }}>⚠ {audioError}</p>}
 
       <div style={{ whiteSpace: 'pre-wrap', fontSize: '14px', lineHeight: 1.7, marginBottom: '10px' }}>
         <ClickableKorean text={passage.passageText} />

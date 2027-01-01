@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import axios from 'axios'
 import { API_URL, AI_URL } from '../api'
 import { TAB_COLORS } from '../theme'
+import { parseDialogueSegments, speakSegmentBrowser, cancelBrowserTts, pauseBrowserTts, resumeBrowserTts } from '../ttsFallback'
 
 const ACCENT = TAB_COLORS.contents.accent
 const ACCENT_DARK = TAB_COLORS.contents.dark
@@ -28,6 +29,7 @@ function ContentManager() {
   const [isPaused, setIsPaused] = useState(false)
   const audioRef = useRef(null)
   const speakRequestIdRef = useRef(0)
+  const swapVoicesRef = useRef(false)
 
   const SPEAKER_STYLE = {
     A: { bg: '#dbeafe', text: '#1d4ed8' },
@@ -189,25 +191,33 @@ function ContentManager() {
     setCurrentSegmentIndex(index)
     setIsPaused(false)
 
-    const audio = new Audio(`data:audio/mp3;base64,${segmentList[index].audioContent}`)
-    audioRef.current = audio
-
     const advance = () => {
       if (requestId !== speakRequestIdRef.current) return
       playSegmentAt(segmentList, index + 1, requestId)
     }
-    audio.onended = advance
-    audio.onerror = advance
-    audio.play().catch(advance)
+
+    if (segmentList[index].audioContent) {
+      const audio = new Audio(`data:audio/mp3;base64,${segmentList[index].audioContent}`)
+      audioRef.current = audio
+      audio.onended = advance
+      audio.onerror = advance
+      audio.play().catch(advance)
+    } else {
+      // 서버 TTS 실패 폴백: 브라우저 내장 음성 (화자별 pitch 구분)
+      audioRef.current = null
+      speakSegmentBrowser(segmentList[index], { swap: swapVoicesRef.current, onEnd: advance })
+    }
   }
 
   const handleSpeak = async (content, swap = swapVoices) => {
+    swapVoicesRef.current = swap
     const requestId = ++speakRequestIdRef.current
 
     if (audioRef.current) {
       audioRef.current.pause()
       audioRef.current = null
     }
+    cancelBrowserTts()
 
     try {
       setSpeakingId(content.id)
@@ -225,12 +235,16 @@ function ContentManager() {
       if (requestId !== speakRequestIdRef.current) return
 
       const newSegments = response.data.data.segments
+      if (!newSegments?.length) throw new Error('empty segments')
       setSegments(newSegments)
       playSegmentAt(newSegments, 0, requestId)
     } catch (error) {
       if (requestId !== speakRequestIdRef.current) return
-      alert('음성 생성 실패: ' + (error.response?.data?.message || error.message))
-      setSpeakingId(null)
+      // 서버 TTS 실패(키 없음 등) 시 오류를 보여주지 않고 브라우저 음성으로 읽는다
+      const fallback = parseDialogueSegments(content.dialogue || content.description || content.title)
+      if (!fallback.length) { setSpeakingId(null); return }
+      setSegments(fallback)
+      playSegmentAt(fallback, 0, requestId)
     }
   }
 
@@ -240,6 +254,7 @@ function ContentManager() {
       audioRef.current.pause()
       audioRef.current = null
     }
+    cancelBrowserTts()
     playSegmentAt(segments, index, requestId)
   }
 
@@ -254,15 +269,17 @@ function ContentManager() {
   }
 
   const handleTogglePlayPause = (content) => {
-    if (!audioRef.current || currentSegmentIndex === null) {
+    if (currentSegmentIndex === null) {
       handleSpeak(content)
       return
     }
     if (isPaused) {
-      audioRef.current.play()
+      if (audioRef.current) audioRef.current.play()
+      else resumeBrowserTts()
       setIsPaused(false)
     } else {
-      audioRef.current.pause()
+      if (audioRef.current) audioRef.current.pause()
+      else pauseBrowserTts()
       setIsPaused(true)
     }
   }
@@ -279,6 +296,7 @@ function ContentManager() {
       audioRef.current.pause()
       audioRef.current = null
     }
+    cancelBrowserTts()
     setSpeakingId(null)
     setShowDialogueId(null)
     setSegments([])
