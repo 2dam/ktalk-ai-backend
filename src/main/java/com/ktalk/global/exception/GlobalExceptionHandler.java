@@ -43,6 +43,6 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiResponse<Void>> handleAll(Exception e) {
         log.error("처리되지 않은 예외 발생", e);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(ApiResponse.error("서버 오류: " + e.getMessage()));
+                .body(ApiResponse.error("서버 오류가 발생했어요. 잠시 후 다시 시도해 주세요."));
     }
 }

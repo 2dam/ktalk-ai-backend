@@ -62,7 +62,7 @@ function NativeUsage({ lesson, onNext }) {
       })
       setVideos(res.data?.data || [])
     } catch (err) {
-      setError(err.response?.data?.message || '영상을 불러오지 못했어요. YouTube API 키 설정을 확인해주세요.')
+      setError(err.response?.data?.message || '영상을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.')
       setVideos([])
     } finally {
       setLoading(false)

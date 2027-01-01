@@ -136,7 +136,7 @@ function CharacterChat() {
       setPose('point')
       setError(
           err.response?.data?.message ||
-          '도깨비가 응답하지 못했습니다. Gemini API 키가 설정되어 있는지 확인해주세요.'
+          '도깨비가 응답하지 못했어요. 잠시 후 다시 시도해 주세요.'
       )
     } finally {
       setIsSending(false)

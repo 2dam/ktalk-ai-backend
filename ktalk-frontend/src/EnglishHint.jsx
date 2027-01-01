@@ -54,7 +54,7 @@ export function EnglishHintProvider({ children }) {
     setShowLangModal(false)
   }, [setLang, initial.suggested])
 
-  useEffect(() => { document.documentElement.lang = lang === 'ko' ? 'ko' : 'ko' }, [lang])
+  useEffect(() => { document.documentElement.lang = lang }, [lang])
 
   useEffect(() => {
     if (!showLangModal) return undefined

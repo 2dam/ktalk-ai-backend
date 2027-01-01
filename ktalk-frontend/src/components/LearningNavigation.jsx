@@ -320,7 +320,7 @@ function LearningNavigation({ target, onRequireAuth }) {
           .catch((err) => console.warn('연결 조회 실패, 확장 패널 없이 진행합니다.', err))
       }
     } catch (err) {
-      setError(err.response?.data?.message || 'AI가 문장을 만들지 못했어요. Gemini API 키가 설정되어 있는지 확인해주세요.')
+      setError(err.response?.data?.message || 'AI가 문장을 만들지 못했어요. 잠시 후 다시 시도해 주세요.')
     } finally {
       setIsGenerating(false)
     }

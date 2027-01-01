@@ -13,6 +13,8 @@ import org.springframework.web.util.UriComponentsBuilder;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 국립국어원 우리말샘 오픈 API로 단어 뜻을 조회한다(네이버 사전은 공식 조회 API가 없고
@@ -30,6 +32,10 @@ public class OpenDictService {
     @Value("${opendict.api.key:}")
     private String apiKey;
 
+    // 우리말샘 응답이 느려(수 초) 같은 단어 반복 조회는 메모리 캐시로 답한다.
+    private static final int CACHE_MAX = 500;
+    private final Map<String, List<DictionaryEntryResponse>> cache = new ConcurrentHashMap<>();
+
     private final WebClient webClient;
     private final ObjectMapper objectMapper;
 
@@ -39,6 +45,11 @@ public class OpenDictService {
         }
         if (limit < 1) {
             limit = 5;
+        }
+        String cacheKey = query + ":" + limit;
+        List<DictionaryEntryResponse> cached = cache.get(cacheKey);
+        if (cached != null) {
+            return cached;
         }
 
         // num 파라미터는 API 문서상 10~100 범위만 허용된다. 호출자가 더 적게 원하면
@@ -61,7 +72,13 @@ public class OpenDictService {
                 .block();
 
         List<DictionaryEntryResponse> entries = parse(response, query);
-        return entries.size() > limit ? entries.subList(0, limit) : entries;
+        List<DictionaryEntryResponse> result =
+                entries.size() > limit ? entries.subList(0, limit) : entries;
+        if (cache.size() >= CACHE_MAX) {
+            cache.clear();
+        }
+        cache.put(cacheKey, result);
+        return result;
     }
 
     private List<DictionaryEntryResponse> parse(String response, String query) {

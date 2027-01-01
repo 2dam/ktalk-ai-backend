@@ -38,7 +38,7 @@ function ClipAndLearn() {
     } catch (error) {
       setSearchError(
           error.response?.data?.message ||
-          '영상 검색에 실패했습니다. YouTube API 키가 설정되어 있는지 확인해주세요.'
+          '영상을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'
       )
       setVideos([])
     } finally {

@@ -87,7 +87,7 @@ function PronunciationCoach() {
     } catch (err) {
       setError(
           err.response?.data?.message ||
-          '발음 평가에 실패했습니다. Gemini API 키가 설정되어 있는지 확인해주세요.'
+          '발음 평가에 실패했어요. 잠시 후 다시 시도해 주세요.'
       )
     } finally {
       setIsEvaluating(false)
