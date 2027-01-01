@@ -149,8 +149,8 @@ function AssessmentSurvey() {
   return (
     <div>
       <div style={{ padding: '20px', border: '2px solid ' + ACCENT, borderRadius: '8px', backgroundColor: ACCENT_TINT, marginBottom: '20px' }}>
-        <h2>🧠 <Bi en="Learner-type test" vi="Kiểm tra kiểu người học">학습 유형 진단</Bi></h2>
-        <p><Bi en="Find the study strategy that fits you, based on your habits, focus patterns and motivation. (about 5-7 minutes)" vi="Dựa trên thói quen sinh hoạt, khả năng tập trung và động lực học tập, hãy tìm chiến lược học phù hợp với bạn. (khoảng 5–7 phút)">생활습관, 집중력 패턴, 학습 동기를 바탕으로 나에게 맞는 학습 전략을 찾아보세요. (약 5~7분 소요)</Bi></p>
+        <h2>🧠 <Bi k="assessTitle">학습 유형 진단</Bi></h2>
+        <p><Bi k="assessDesc">생활습관, 집중력 패턴, 학습 동기를 바탕으로 나에게 맞는 학습 전략을 찾아보세요. (약 5~7분 소요)</Bi></p>
       </div>
 
       {error && <p style={{ color: '#dc3545' }}>⚠ {error}</p>}

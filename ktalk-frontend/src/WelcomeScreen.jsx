@@ -16,9 +16,9 @@ function GoogleIcon() {
 }
 
 const WELCOME_FEATURES = [
-  { icon: '💬', copy: 'AI와 실시간으로 대화하며 연습', en: 'Practice by chatting with AI in real time', vi: 'Luyện tập bằng cách trò chuyện trực tiếp với AI' },
-  { icon: '🎯', copy: '내 실력에 맞춘 맞춤 학습', en: 'Learning matched to your level', vi: 'Học theo đúng trình độ của bạn' },
-  { icon: '🔥', copy: '하루 5분, 부담 없이 꾸준히', en: 'Just 5 minutes a day, stress-free', vi: 'Mỗi ngày chỉ 5 phút, nhẹ nhàng và đều đặn' },
+  { icon: '💬', copy: 'AI와 실시간으로 대화하며 연습', en: 'Practice by chatting with AI in real time', k: 'feat1' },
+  { icon: '🎯', copy: '내 실력에 맞춘 맞춤 학습', en: 'Learning matched to your level', k: 'feat2' },
+  { icon: '🔥', copy: '하루 5분, 부담 없이 꾸준히', en: 'Just 5 minutes a day, stress-free', k: 'feat3' },
 ]
 
 export function AuthCard({ onAuthenticated, onClose, compact = false }) {
@@ -70,7 +70,7 @@ export function AuthCard({ onAuthenticated, onClose, compact = false }) {
             매일 5분,
             <br />
             AI와 진짜 한국어 회화
-            <Bi en="5 minutes a day - real Korean conversation with AI" vi="Mỗi ngày 5 phút, hội thoại tiếng Hàn thật cùng AI">{''}</Bi>
+            <Bi k="welcomeTitle">{''}</Bi>
           </h1>
         )}
 
@@ -79,20 +79,20 @@ export function AuthCard({ onAuthenticated, onClose, compact = false }) {
             {WELCOME_FEATURES.map((item) => (
               <div className="value-item" key={item.copy}>
                 <span>{item.icon}</span>
-                <span><Bi en={item.en} vi={item.vi}>{item.copy}</Bi></span>
+                <span><Bi k={item.k} en={item.en}>{item.copy}</Bi></span>
               </div>
             ))}
           </div>
         )}
 
         <div className="auth-heading">
-          <h2><Bi en="Start with your Google account" vi="Bắt đầu bằng tài khoản Google">구글 계정으로 시작하기</Bi></h2>
-          <p><Bi en="Sign up and log in with just your Google account. Your progress is saved to it." vi="Đăng ký và đăng nhập chỉ bằng tài khoản Google. Tiến độ học của bạn cũng được lưu trong tài khoản.">회원가입과 로그인은 구글 계정 하나로 끝나요. 학습 기록도 계정에 이어서 저장돼요.</Bi></p>
+          <h2><Bi k="googleStart">구글 계정으로 시작하기</Bi></h2>
+          <p><Bi k="googleDesc">회원가입과 로그인은 구글 계정 하나로 끝나요. 학습 기록도 계정에 이어서 저장돼요.</Bi></p>
         </div>
 
         <a className="google-login" href={`${API_BASE}/oauth2/authorization/google`}>
           <GoogleIcon />
-          <span><Bi en="Continue with Google" vi="Tiếp tục với Google">구글 계정으로 계속하기</Bi></span>
+          <span><Bi k="googleContinue">구글 계정으로 계속하기</Bi></span>
         </a>
 
         <details className="legacy-login">
@@ -131,8 +131,8 @@ export function AuthCard({ onAuthenticated, onClose, compact = false }) {
           <div className="welcome-pricing" aria-label="무료 안내">
             <div className="welcome-plan">
               <span>K-Talk AI</span>
-              <strong><Bi en="Free" vi="Miễn phí">무료</Bi></strong>
-              <small><Bi en="All features are free to use" vi="Sử dụng mọi tính năng miễn phí">모든 기능 무료로 이용</Bi></small>
+              <strong><Bi k="free">무료</Bi></strong>
+              <small><Bi k="freeDesc">모든 기능 무료로 이용</Bi></small>
             </div>
           </div>
         )}

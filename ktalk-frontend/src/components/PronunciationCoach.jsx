@@ -98,7 +98,7 @@ function PronunciationCoach() {
       <div>
         <div style={{ padding: '20px', border: '2px solid ' + ACCENT, borderRadius: '8px', backgroundColor: ACCENT_TINT, marginBottom: '20px' }}>
           <h2>🎤 AI Pronunciation Coach</h2>
-          <p><Bi en="Listen to the target sentence, repeat it and record - AI will score your pronunciation and give tips." vi="Nghe câu mẫu, nói theo rồi ghi âm — AI sẽ chấm điểm phát âm và đưa ra gợi ý cải thiện.">목표 문장을 듣고 따라 말한 뒤 녹음하면, AI가 발음을 채점하고 개선 팁을 알려줍니다.</Bi></p>
+          <p><Bi k="pronDesc">목표 문장을 듣고 따라 말한 뒤 녹음하면, AI가 발음을 채점하고 개선 팁을 알려줍니다.</Bi></p>
         </div>
 
         <div style={{ padding: '20px', border: '1px solid #ddd', borderRadius: '8px', marginBottom: '20px' }}>
@@ -124,7 +124,7 @@ function PronunciationCoach() {
             {!isRecording ? (
                 <button onClick={startRecording}
                         style={{ padding: '12px 24px', cursor: 'pointer', backgroundColor: ACCENT, color: 'white', border: 'none', borderRadius: '24px', fontSize: '16px' }}>
-                  <Bi en="Start recording" vi="🎙️ Bắt đầu ghi âm">🎙️ 녹음 시작</Bi>
+                  <Bi k="record">🎙️ 녹음 시작</Bi>
                 </button>
             ) : (
                 <button onClick={stopRecording}

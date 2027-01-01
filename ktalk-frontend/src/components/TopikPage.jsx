@@ -76,8 +76,8 @@ function TopikPage({ initialView = 'menu', onSelectTab, onBack, onRequireAuth })
       <div className="topik-page-head">
         <button type="button" className="topik-back" onClick={onBack}><Bi en="Back to home">← 홈으로</Bi></button>
         <span className="topik-badge">TOPIK 코스</span>
-        <h1><Bi en="Choose your TOPIK study" vi="Chọn chương trình học TOPIK phù hợp với bạn">나에게 맞는 TOPIK 학습을 선택하세요</Bi></h1>
-        <p><Bi en="From past exams, mock exams and wrong-answer notes to level courses - start in one place." vi="Từ đề thi thật, đề thi thử, sổ tay câu sai đến khóa học theo cấp độ — bắt đầu tại một nơi duy nhất.">기출문제, 모의고사, 오답노트부터 급수별 코스까지 한 곳에서 시작해보세요.</Bi></p>
+        <h1><Bi k="topikTitle">나에게 맞는 TOPIK 학습을 선택하세요</Bi></h1>
+        <p><Bi k="topikDesc">기출문제, 모의고사, 오답노트부터 급수별 코스까지 한 곳에서 시작해보세요.</Bi></p>
       </div>
 
       <section className="topik-page-group">

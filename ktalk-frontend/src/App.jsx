@@ -6,7 +6,7 @@ import LearningNavigation from './components/LearningNavigation'
 import RecommendedChannels from './components/RecommendedChannels'
 import InstallButton from './components/InstallButton'
 import FeedbackButton from './components/FeedbackButton'
-import { Bi, EnglishHintToggle } from './EnglishHint'
+import { Bi, LanguageSelector } from './EnglishHint'
 import { API_BASE, AUTH_URL, authHeaders } from './api'
 import ktalkLogo from './assets/ktalk-logo.png'
 import './App.css'
@@ -51,10 +51,10 @@ const howSteps = [
     kicker: '01 · DISCOVER',
     title: '나의 학습 유형 진단',
     titleEn: 'Find your learner type',
-    titleVi: 'Kiểm tra kiểu học của bạn',
+    titleKey: 'step1Title',
     desc: '생활습관, 집중력 패턴, 학습 동기 등 20문항으로 6가지 유형 중 나와 가장 가까운 유형을 찾아요.',
     descEn: 'Answer 20 questions about habits, focus and motivation to find your closest type of 6.',
-    descVi: 'Trả lời 20 câu hỏi về thói quen, khả năng tập trung và động lực để tìm kiểu học phù hợp nhất trong 6 kiểu.',
+    descKey: 'step1Desc',
     link: '약 5~7분 소요 →',
     linkEn: 'About 5-7 minutes →',
   },
@@ -172,9 +172,9 @@ function App() {
   }, [isLoggedIn])
 
   const trustPoints = useMemo(() => [
-    { icon: '✓', title: '6가지 학습 유형', titleEn: '6 learner types', titleVi: '6 kiểu người học', desc: '생활습관·집중력·동기를 함께 분석', descEn: 'Analyzes habits, focus and motivation' },
-    { icon: '✦', title: 'TOPIK 맞춤 커리큘럼', titleEn: 'Personalized TOPIK plan', titleVi: 'Lộ trình TOPIK cá nhân hóa', desc: '유형별 교재·강의·8주 학습 전략', descEn: 'Books, lectures and an 8-week strategy per type' },
-    { icon: '↗', title: 'AI 회화·발음 코치', titleEn: 'AI speaking & pronunciation coach', titleVi: 'Hội thoại & luyện phát âm cùng AI', desc: '매일 실전처럼 말하고 복습', descEn: 'Speak and review like the real thing, daily' },
+    { icon: '✓', title: '6가지 학습 유형', titleEn: '6 learner types', titleKey: 'point1', desc: '생활습관·집중력·동기를 함께 분석', descEn: 'Analyzes habits, focus and motivation' },
+    { icon: '✦', title: 'TOPIK 맞춤 커리큘럼', titleEn: 'Personalized TOPIK plan', titleKey: 'point2', desc: '유형별 교재·강의·8주 학습 전략', descEn: 'Books, lectures and an 8-week strategy per type' },
+    { icon: '↗', title: 'AI 회화·발음 코치', titleEn: 'AI speaking & pronunciation coach', titleKey: 'point3', desc: '매일 실전처럼 말하고 복습', descEn: 'Speak and review like the real thing, daily' },
   ], [])
 
   const handleLogout = () => {
@@ -274,7 +274,7 @@ function App() {
         </nav>
 
         <div className="header-actions">
-          <EnglishHintToggle />
+          <LanguageSelector />
           <InstallButton />
           <FeedbackButton />
           {isLoggedIn ? (
@@ -285,7 +285,7 @@ function App() {
             </div>
           ) : (
             <button type="button" className="login-button" onClick={() => setShowAuth(true)}>
-              <Bi en="Log in / Sign up" vi="Đăng nhập / Đăng ký">로그인 / 회원가입</Bi>
+              <Bi k="login">로그인 / 회원가입</Bi>
             </button>
           )}
         </div>
@@ -335,19 +335,19 @@ function App() {
             <p className="eyebrow">K-CONTENT × PERSONAL AI</p>
             <h1>
               좋아하는 콘텐츠로,<br /><em>나답게 배우는</em> 한국어.
-              <Bi en="Learn Korean your way, through the content you love." vi="Học tiếng Hàn theo cách của bạn, qua nội dung bạn yêu thích.">{''}</Bi>
+              <Bi k="heroTitle">{''}</Bi>
             </h1>
             <p className="hero-subtitle">
-              <Bi en="Take a 20-question learner-type test, get matched books and an 8-week plan, then practice real conversation with AI." vi="Làm bài kiểm tra 20 câu để tìm sách và lộ trình 8 tuần phù hợp với bạn, rồi luyện hội thoại thật cùng AI.">
+              <Bi k="heroSub">
                 20문항 학습 유형 진단으로 나에게 맞는 교재와 8주 커리큘럼을 추천받고, AI와 함께 실전 회화까지 연습하세요.
               </Bi>
             </p>
             <div className="hero-actions">
               <button className="primary-cta" type="button" onClick={() => jumpToExperience('assessment')}>
-                <Bi en="Start the free learner-type test →" vi="Bắt đầu kiểm tra miễn phí →">무료 학습 유형 진단 시작하기 →</Bi>
+                <Bi k="heroCta">무료 학습 유형 진단 시작하기 →</Bi>
               </button>
               <button className="secondary-cta" type="button" onClick={() => jumpToExperience('chat')}>
-                <Bi en="Try AI conversation" vi="Thử hội thoại với AI">AI 회화 체험하기</Bi>
+                <Bi k="heroAi">AI 회화 체험하기</Bi>
               </button>
             </div>
             <div className="trust-row" aria-label="핵심 기능">
@@ -355,7 +355,7 @@ function App() {
                 <div className="mini-stat" key={point.title}>
                   <span>{point.icon}</span>
                   <div>
-                    <strong><Bi en={point.titleEn} vi={point.titleVi}>{point.title}</Bi></strong>
+                    <strong><Bi k={point.titleKey} en={point.titleEn}>{point.title}</Bi></strong>
                     <small><Bi en={point.descEn}>{point.desc}</Bi></small>
                   </div>
                 </div>
@@ -435,8 +435,8 @@ function App() {
             {howSteps.map((step) => (
               <article key={step.kicker}>
                 <span className="step-kicker">{step.kicker}</span>
-                <span className="step-title"><Bi en={step.titleEn} vi={step.titleVi}>{step.title}</Bi></span>
-                <span className="step-desc"><Bi en={step.descEn} vi={step.descVi}>{step.desc}</Bi></span>
+                <span className="step-title"><Bi k={step.titleKey} en={step.titleEn}>{step.title}</Bi></span>
+                <span className="step-desc"><Bi k={step.descKey} en={step.descEn}>{step.desc}</Bi></span>
                 <span className="step-link"><Bi en={step.linkEn}>{step.link}</Bi></span>
               </article>
             ))}

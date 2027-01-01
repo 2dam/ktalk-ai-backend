@@ -1,62 +1,79 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { EnglishHintContext, useEnglishHint } from './englishHintContext'
+import { LANGUAGES, STRINGS } from './i18n'
 
-const STORAGE_KEY = 'ktalk.englishHint'
+const STORAGE_KEY = 'ktalk.lang'
+const LEGACY_KEY = 'ktalk.englishHint'
+const CODES = LANGUAGES.map((l) => l.code)
 
 function readInitial() {
   try {
-    return localStorage.getItem(STORAGE_KEY) !== 'off'
-  } catch {
-    return true
-  }
+    const saved = localStorage.getItem(STORAGE_KEY)
+    if (saved && CODES.includes(saved)) return saved
+    // 이전 EN·VI 토글을 꺼둔 사용자는 한국어만 보던 상태이므로 그대로 이어받는다.
+    if (localStorage.getItem(LEGACY_KEY) === 'off') return 'ko'
+  } catch { /* 저장소 접근 불가 시 아래 추정으로 */ }
+  const nav = (navigator.language || 'en').slice(0, 2).toLowerCase()
+  return CODES.includes(nav) ? nav : 'en'
 }
 
 export function EnglishHintProvider({ children }) {
-  const [enabled, setEnabled] = useState(readInitial)
+  const [lang, setLangState] = useState(readInitial)
 
-  const toggle = useCallback(() => {
-    setEnabled((prev) => {
-      const next = !prev
-      try {
-        localStorage.setItem(STORAGE_KEY, next ? 'on' : 'off')
-      } catch {
-        // 저장이 막힌 환경(사생활 보호 모드 등)에서도 화면 토글 자체는 동작해야 한다.
-      }
-      return next
-    })
+  const setLang = useCallback((next) => {
+    if (!CODES.includes(next)) return
+    setLangState(next)
+    try { localStorage.setItem(STORAGE_KEY, next) } catch { /* 무시 */ }
   }, [])
 
-  const value = useMemo(() => ({ enabled, toggle }), [enabled, toggle])
+  useEffect(() => { document.documentElement.lang = lang === 'ko' ? 'ko' : 'ko' }, [lang])
+
+  const value = useMemo(() => ({
+    lang,
+    setLang,
+    enabled: lang !== 'ko',
+    toggle: () => setLang(lang === 'ko' ? 'en' : 'ko'),
+  }), [lang, setLang])
   return <EnglishHintContext.Provider value={value}>{children}</EnglishHintContext.Provider>
 }
 
 /**
- * 한글 문구 뒤에 붙여 아래 줄에 옅은 영어를 보여준다. 켜져 있지 않으면 한글만 그대로 렌더링한다.
- *   <Bi en="Start today's lesson">오늘의 학습 시작하기</Bi>
+ * 한글 문구 아래 줄에 선택한 언어로 보조 안내를 보여준다.
+ *   <Bi k="heroCta">무료 학습 유형 진단 시작하기 →</Bi>   // i18n 사전 사용
+ *   <Bi en="Features">기능</Bi>                            // 사전에 없으면 영어 대체
  */
-export function Bi({ en, vi, children }) {
-  const { enabled } = useEnglishHint()
-  if (!enabled || (!en && !vi)) return children
+export function Bi({ k, en, vi, children }) {
+  const { lang } = useEnglishHint()
+  if (lang === 'ko') return children
+  const entry = k ? STRINGS[k] : null
+  const text = entry?.[lang] || (lang === 'vi' ? vi : null) || entry?.en || en
+  if (!text) return children
   return (
     <>
       {children}
-      {en && <small className="bi-en" lang="en">{en}</small>}
-      {vi && <small className="bi-en bi-vi" lang="vi">{vi}</small>}
+      <small className="bi-en" lang={lang}>{text}</small>
     </>
   )
 }
 
-export function EnglishHintToggle() {
-  const { enabled, toggle } = useEnglishHint()
+export function LanguageSelector() {
+  const { lang, setLang } = useEnglishHint()
   return (
-    <button
-      type="button"
-      className={`en-toggle${enabled ? ' on' : ''}`}
-      onClick={toggle}
-      aria-pressed={enabled}
-      title={enabled ? 'English/Vietnamese hints: ON' : 'English/Vietnamese hints: OFF'}
-    >
-      EN·VI
-    </button>
+    <label className="lang-select-wrap">
+      <span className="lang-select-icon" aria-hidden="true">🌐</span>
+      <select
+        className="lang-select"
+        value={lang}
+        onChange={(e) => setLang(e.target.value)}
+        aria-label="Language / 언어 선택"
+      >
+        {LANGUAGES.map((l) => (
+          <option key={l.code} value={l.code}>{l.label}</option>
+        ))}
+      </select>
+    </label>
   )
 }
+
+// 이전 이름 호환
+export const EnglishHintToggle = LanguageSelector

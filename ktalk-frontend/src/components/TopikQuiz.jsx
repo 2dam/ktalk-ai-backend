@@ -142,8 +142,8 @@ function TopikQuiz({ onBack, onRequireAuth }) {
       <div className="topik-page-head">
         <button type="button" className="topik-back" onClick={onBack}><Bi en="Back to TOPIK menu">← TOPIK 메뉴로</Bi></button>
         <span className="topik-badge">TOPIK 코스</span>
-        <h1><Bi en="Adaptive TOPIK quiz" vi="Bài trắc nghiệm TOPIK thích ứng">적응형 TOPIK 퀴즈</Bi></h1>
-        <p><Bi en="Difficulty moves up and down automatically as your accuracy builds. Tap a word you do not know to see its meaning." vi="Độ khó tự động tăng giảm theo tỉ lệ trả lời đúng của bạn. Nhấn vào từ chưa biết để xem nghĩa.">정답률이 쌓일수록 난이도가 자동으로 오르내려요. 모르는 단어는 눌러서 뜻을 확인하세요.</Bi></p>
+        <h1><Bi k="quizTitle">적응형 TOPIK 퀴즈</Bi></h1>
+        <p><Bi k="quizDesc">정답률이 쌓일수록 난이도가 자동으로 오르내려요. 모르는 단어는 눌러서 뜻을 확인하세요.</Bi></p>
       </div>
 
       {progress && (

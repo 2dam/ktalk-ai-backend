@@ -2012,3 +2012,31 @@ h3 > .bi-en {
   opacity: 0.5;
   cursor: default;
 }
+
+/* 상단 언어 선택 */
+.lang-select-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 6px 0 8px;
+  border: 1px solid rgba(20, 35, 33, 0.25);
+  border-radius: 8px;
+  background: transparent;
+}
+.lang-select-icon { font-size: 13px; line-height: 1; }
+.lang-select {
+  border: 0;
+  background: transparent;
+  color: var(--k-muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  max-width: 118px;
+}
+.lang-select:focus { outline: 2px solid var(--k-green); outline-offset: 1px; }
+@media (max-width: 640px) {
+  .lang-select { max-width: 86px; font-size: 11px; }
+  .lang-select-icon { display: none; }
+}
