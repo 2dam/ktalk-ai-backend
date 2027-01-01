@@ -34,13 +34,14 @@ export function EnglishHintProvider({ children }) {
  * 한글 문구 뒤에 붙여 아래 줄에 옅은 영어를 보여준다. 켜져 있지 않으면 한글만 그대로 렌더링한다.
  *   <Bi en="Start today's lesson">오늘의 학습 시작하기</Bi>
  */
-export function Bi({ en, children }) {
+export function Bi({ en, vi, children }) {
   const { enabled } = useEnglishHint()
-  if (!enabled || !en) return children
+  if (!enabled || (!en && !vi)) return children
   return (
     <>
       {children}
-      <small className="bi-en" lang="en">{en}</small>
+      {en && <small className="bi-en" lang="en">{en}</small>}
+      {vi && <small className="bi-en bi-vi" lang="vi">{vi}</small>}
     </>
   )
 }
@@ -53,9 +54,9 @@ export function EnglishHintToggle() {
       className={`en-toggle${enabled ? ' on' : ''}`}
       onClick={toggle}
       aria-pressed={enabled}
-      title={enabled ? 'English hints: ON' : 'English hints: OFF'}
+      title={enabled ? 'English/Vietnamese hints: ON' : 'English/Vietnamese hints: OFF'}
     >
-      EN
+      EN·VI
     </button>
   )
 }
