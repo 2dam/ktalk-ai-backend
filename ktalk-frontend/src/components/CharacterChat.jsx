@@ -136,7 +136,7 @@ function CharacterChat() {
       setPose('point')
       setError(
           err.response?.data?.message ||
-          '도케비가 응답하지 못했습니다. Gemini API 키가 설정되어 있는지 확인해주세요.'
+          '도깨비가 응답하지 못했습니다. Gemini API 키가 설정되어 있는지 확인해주세요.'
       )
     } finally {
       setIsSending(false)
@@ -203,7 +203,7 @@ function CharacterChat() {
                 <img
                     key={name}
                     src={src}
-                    alt={name === pose ? '도케비' : ''}
+                    alt={name === pose ? '도깨비' : ''}
                     aria-hidden={name !== pose}
                     className={name === pose ? 'active' : ''}
                     draggable="false"
@@ -211,8 +211,8 @@ function CharacterChat() {
             ))}
           </div>
           <div className="dokev-chat-stage-text">
-            <h2><Bi k="chatTitle">도케비와 대화하기</Bi></h2>
-            <p><Bi k="chatDesc">하고 싶은 말을 말하거나 입력하면, 도케비가 K-POP/K-드라마 속 실제 대사로 비슷한 한국어 표현을 찾아줘요.</Bi></p>
+            <h2><Bi k="chatTitle">도깨비와 대화하기</Bi></h2>
+            <p><Bi k="chatDesc">하고 싶은 말을 말하거나 입력하면, 도깨비가 K-POP/K-드라마 속 실제 대사로 비슷한 한국어 표현을 찾아줘요.</Bi></p>
             <button
                 type="button"
                 className="dokev-voice-toggle"
@@ -229,7 +229,7 @@ function CharacterChat() {
           <div className="dokev-row character">
             <img className="dokev-avatar" src={POSES.wave} alt="" />
             <div className="dokev-bubble character">
-              <Bi k="chatGreeting">안녕! 나는 도케비야. 궁금한 한국어 표현을 음성으로든 글로든 물어봐!</Bi>
+              <Bi k="chatGreeting">안녕! 나는 도깨비야. 궁금한 한국어 표현을 음성으로든 글로든 물어봐!</Bi>
               {messages.length === 0 && (
                   <div
                       className="dokev-example"
@@ -305,7 +305,7 @@ function CharacterChat() {
               <div className="dokev-row character">
                 <img className="dokev-avatar" src={POSES.present} alt="" />
                 <div className="dokev-bubble character dokev-thinking">
-                  <Bi k="chatThinking">도케비가 표현을 찾는 중...</Bi>
+                  <Bi k="chatThinking">도깨비가 표현을 찾는 중...</Bi>
                 </div>
               </div>
           )}

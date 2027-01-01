@@ -2262,7 +2262,7 @@ h3 > .bi-en {
   .hangul-quiz-char { font-size: 48px; padding: 14px 32px; }
 }
 
-/* 도케비 캐릭터 대화 */
+/* 도깨비 캐릭터 대화 */
 .dokev-chat-stage {
   display: flex; gap: 18px; align-items: center;
   padding: 18px; margin-bottom: 16px;
