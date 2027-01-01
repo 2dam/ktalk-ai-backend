@@ -37,10 +37,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 16px;
   width: min(1180px, calc(100% - 32px));
   margin: 0 auto;
-  padding: 18px 0;
+  padding: 14px 0;
   border-bottom: 1px solid #e7ebe8;
   backdrop-filter: blur(18px);
 }
@@ -55,15 +55,15 @@
 }
 
 .brand-logo {
-  width: 56px;
-  height: 56px;
+  width: 44px;
+  height: 44px;
   object-fit: contain;
 }
 
 .brand strong {
   display: block;
   color: var(--k-ink);
-  font-size: 18px;
+  font-size: 17px;
   line-height: 1.1;
 }
 
@@ -78,13 +78,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 22px;
+  gap: 20px;
 }
 
 .header-nav a {
-  padding: 6px 4px;
+  padding: 6px 2px;
   color: #54635f;
-  font-size: 13px;
+  font-size: 14px;
+  white-space: nowrap;
   font-weight: 600;
   text-decoration: none;
   transition: color 180ms ease;
@@ -106,8 +107,16 @@
 
 .header-actions {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
   min-width: 190px;
+}
+
+/* 헤더 안에서는 보조 언어 줄을 숨겨 모든 요소가 한 줄 높이로 맞게 한다. */
+.site-header .bi-en {
+  display: none;
 }
 
 .login-button,
@@ -128,12 +137,23 @@
   transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
 }
 
-.login-button {
-  padding: 0 18px;
-  border: 1px solid var(--k-green);
+/* 헤더 보조 버튼(앱 설치·의견 보내기·로그인): 언어 선택·설정·로그아웃과 같은 36px 높이로 통일 */
+.header-actions .login-button {
+  height: 36px;
+  min-height: 36px;
+  padding: 0 13px;
+  border: 1px solid rgba(18, 75, 67, 0.3);
   color: var(--k-green);
   background: #ffffff;
-  border-radius: 20px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.header-actions .login-button:hover {
+  background: var(--k-mint);
 }
 
 .login-button:hover,
@@ -157,27 +177,33 @@
 .user-chip {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.9);
-  box-shadow: 0 16px 36px rgba(20, 35, 33, 0.08);
+  gap: 6px;
 }
 
 .user-chip span {
-  padding: 0 8px 0 12px;
+  padding: 0 2px;
   color: var(--k-ink);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .user-chip button {
-  min-height: 34px;
-  padding: 0 12px;
-  border-radius: 20px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0 13px;
+  border: 1px solid transparent;
+  border-radius: 999px;
   color: var(--k-ink);
   background: var(--k-mint);
   font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.user-chip button:hover {
+  background: #cde7dc;
 }
 
 .password-panel {
@@ -2018,27 +2044,33 @@ h3 > .bi-en {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  height: 32px;
-  padding: 0 6px 0 8px;
-  border: 1px solid rgba(20, 35, 33, 0.25);
-  border-radius: 8px;
-  background: transparent;
+  height: 36px;
+  box-sizing: border-box;
+  padding: 0 8px 0 10px;
+  border: 1px solid rgba(20, 35, 33, 0.22);
+  border-radius: 999px;
+  background: #ffffff;
 }
 .lang-select-icon { font-size: 13px; line-height: 1; }
 .lang-select {
   border: 0;
   background: transparent;
-  color: var(--k-muted);
+  color: var(--k-ink);
   font: inherit;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
   max-width: 118px;
 }
 .lang-select:focus { outline: 2px solid var(--k-green); outline-offset: 1px; }
 @media (max-width: 640px) {
-  .lang-select { max-width: 86px; font-size: 11px; }
+  .lang-select { max-width: 86px; font-size: 12px; }
   .lang-select-icon { display: none; }
+  .header-actions { gap: 6px; }
+  .header-actions .login-button,
+  .user-chip button { height: 34px; min-height: 34px; padding: 0 10px; font-size: 12px; }
+  .lang-select-wrap { height: 34px; padding: 0 6px 0 8px; }
+  .header-nav { gap: 14px; flex-wrap: wrap; }
 }
 
 /* 첫 방문 언어 선택 창 */
