@@ -48,6 +48,7 @@ function NativeUsage({ lesson, onNext }) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [watchedCount, setWatchedCount] = useState(0)
+  const [hasSearched, setHasSearched] = useState(false)
   const didInit = useRef(false)
 
   const runSearch = async (q) => {
@@ -65,6 +66,7 @@ function NativeUsage({ lesson, onNext }) {
       setVideos([])
     } finally {
       setLoading(false)
+      setHasSearched(true)
     }
   }
 
@@ -175,11 +177,6 @@ function NativeUsage({ lesson, onNext }) {
         <p style={{ color: '#999' }}><Bi en="Loading clips...">클립을 불러오는 중…</Bi></p>
       ) : videos.length > 0 ? (
         <>
-          {videos.every((v) => !v.matched) && (
-            <p style={{ fontSize: '12px', color: '#999', marginTop: 0, marginBottom: '10px' }}>
-              "{keyword}"이(가) 정확히 나오는 클립은 못 찾아서, 관련 있을 만한 영상을 대신 보여드려요.
-            </p>
-          )}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '14px' }}>
             {videos.map((video) => (
               <div
@@ -201,14 +198,6 @@ function NativeUsage({ lesson, onNext }) {
                         borderLeft: '16px solid white',
                       }} />
                     </div>
-                    {!video.matched && (
-                      <span style={{
-                        position: 'absolute', top: '6px', left: '6px', padding: '2px 8px',
-                        borderRadius: '999px', backgroundColor: 'rgba(0,0,0,0.65)', color: '#fff', fontSize: '10px',
-                      }}>
-                        관련 영상
-                      </span>
-                    )}
                   </div>
                 )}
                 <div style={{ padding: '10px' }}>
@@ -220,7 +209,13 @@ function NativeUsage({ lesson, onNext }) {
           </div>
         </>
       ) : (
-        !loading && <p style={{ color: '#999' }}><Bi en="No clips found. Try a different search term.">클립이 없어요. 검색어를 바꿔보세요.</Bi></p>
+        !loading && hasSearched && !error && (
+          <p style={{ color: '#999' }}>
+            <Bi k="nativeNoClips">
+              "{keyword}"이(가) 나오는 영상을 찾지 못했어요. 다른 장르로 찾아보거나 검색어를 바꿔보세요.
+            </Bi>
+          </p>
+        )
       )}
 
       <p style={{ fontSize: '12px', color: '#999', marginTop: '10px' }}>
