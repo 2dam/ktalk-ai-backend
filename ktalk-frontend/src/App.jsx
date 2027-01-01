@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import axios from 'axios'
 import { AuthCard } from './WelcomeScreen'
 import TopikPage from './components/TopikPage'
+import HangulCourse from './components/HangulCourse'
 import LearningNavigation from './components/LearningNavigation'
 import RecommendedChannels from './components/RecommendedChannels'
 import InstallButton from './components/InstallButton'
@@ -265,6 +266,13 @@ function App() {
           <a href="#ai-experience" onClick={goToSection('ai-experience')}><Bi en="Features">기능</Bi></a>
           <a href="#ai-experience" onClick={goToSection('ai-experience')}><Bi en="Review">복습</Bi></a>
           <a
+            href="/hangul"
+            className={route === '/hangul' ? 'active' : ''}
+            onClick={(event) => { event.preventDefault(); navigateTo('/hangul') }}
+          >
+            <Bi k="hangulNav">한글 왕초보</Bi>
+          </a>
+          <a
             href="/topik"
             className={`topik-nav-link ${route === '/topik' ? 'active' : ''}`}
             onClick={goToTopikPage}
@@ -321,7 +329,9 @@ function App() {
         </form>
       )}
 
-      {route === '/topik' ? (
+      {route === '/hangul' ? (
+        <HangulCourse onBack={() => navigateTo('/')} />
+      ) : route === '/topik' ? (
         <TopikPage
           initialView={topikInitialView}
           onSelectTab={jumpToExperience}
@@ -348,6 +358,9 @@ function App() {
               </button>
               <button className="secondary-cta" type="button" onClick={() => jumpToExperience('chat')}>
                 <Bi k="heroAi">AI 회화 체험하기</Bi>
+              </button>
+              <button className="secondary-cta hangul-hero-cta" type="button" onClick={() => navigateTo('/hangul')}>
+                <Bi k="hangulCta">ㄱㄴㄷ 한글 왕초보 코스</Bi>
               </button>
             </div>
             <div className="trust-row" aria-label="핵심 기능">
@@ -404,6 +417,17 @@ function App() {
               <Bi en="Find my learner type">내 학습 유형 진단하기</Bi>
             </button>
           </aside>
+        </section>
+
+        <section className="hangul-entry" aria-label="한글 왕초보 코스">
+          <button type="button" className="hangul-entry-card" onClick={() => navigateTo('/hangul')}>
+            <span className="hangul-entry-letters" aria-hidden="true">ㄱ ㄴ ㄷ ㄹ</span>
+            <span className="hangul-entry-copy">
+              <strong><Bi k="hangulCardTitle">한글을 처음 배우나요? 여기서 시작하세요</Bi></strong>
+              <small><Bi k="hangulCardDesc">ㄱㄴㄷㄹ 가나다라부터 첫 단어까지 5단계, 로그인 없이 바로 시작</Bi></small>
+            </span>
+            <span className="hangul-entry-arrow" aria-hidden="true">→</span>
+          </button>
         </section>
 
         <section className="mission-strip" aria-label="오늘의 학습 카드">

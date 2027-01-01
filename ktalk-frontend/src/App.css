@@ -2137,3 +2137,95 @@ h3 > .bi-en {
   .lang-modal { padding: 24px 16px 16px; }
   .lang-modal-button { font-size: 15px; min-height: 54px; }
 }
+
+/* ---- 한글 왕초보 코스 ---- */
+.hangul-hero-cta { border: 1.5px solid var(--k-coral); color: #d85f49; }
+.hangul-entry { width: min(1180px, calc(100% - 32px)); margin: 0 auto; padding: 6px 0 4px; }
+.hangul-entry-card {
+  display: flex; align-items: center; gap: 18px; width: 100%;
+  padding: 20px 24px; border: 1.5px solid var(--k-coral); border-radius: 22px;
+  background: linear-gradient(135deg, #fff6f2 0%, #ffffff 60%, var(--k-mint) 130%);
+  color: var(--k-ink); font: inherit; text-align: left; cursor: pointer;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+.hangul-entry-card:hover { transform: translateY(-3px); box-shadow: 0 20px 40px rgba(239, 117, 94, 0.18); }
+.hangul-entry-letters { font-size: 30px; font-weight: 800; color: var(--k-coral); white-space: nowrap; }
+.hangul-entry-copy { display: grid; gap: 4px; flex: 1; }
+.hangul-entry-copy strong { font-size: 19px; }
+.hangul-entry-copy small { color: var(--k-muted); font-weight: 600; }
+.hangul-entry-arrow { font-size: 26px; font-weight: 800; color: var(--k-coral); }
+
+.hangul-course { width: min(900px, calc(100% - 32px)); margin: 0 auto; padding: 28px 0 72px; }
+.hangul-course h1 { margin: 6px 0 10px; font-size: clamp(28px, 5vw, 42px); line-height: 1.15; }
+.hangul-course-desc { color: var(--k-muted); font-size: 16px; line-height: 1.6; max-width: 720px; }
+.hangul-back {
+  border: 0; background: none; padding: 6px 0; font: inherit; font-weight: 700;
+  color: var(--k-green); cursor: pointer;
+}
+.hangul-progress-label { font-weight: 800; color: var(--k-green); }
+.hangul-lesson-list { display: grid; gap: 14px; margin-top: 18px; }
+.hangul-lesson-card {
+  display: grid; gap: 6px; padding: 20px 22px; border: 1px solid #e3e8e5; border-radius: 20px;
+  background: #fff; color: var(--k-ink); font: inherit; text-align: left; cursor: pointer;
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+.hangul-lesson-card:hover { transform: translateY(-3px); border-color: #8db6ad; box-shadow: 0 16px 36px rgba(20, 64, 56, 0.10); }
+.hangul-lesson-step { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; color: var(--k-coral); text-transform: uppercase; }
+.hangul-lesson-card strong { font-size: 21px; }
+.hangul-lesson-card small { color: var(--k-muted); line-height: 1.55; }
+.hangul-lesson-state { font-weight: 800; color: var(--k-green); }
+
+.hangul-hint { font-weight: 700; color: var(--k-muted); }
+.hangul-card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; margin: 16px 0 26px; }
+.hangul-card {
+  position: relative; display: grid; gap: 4px; justify-items: center;
+  padding: 22px 12px 16px; border: 1px solid #e3e8e5; border-radius: 20px;
+  background: #fff; color: var(--k-ink); font: inherit; cursor: pointer;
+  transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+.hangul-card:hover { transform: translateY(-3px); border-color: var(--k-coral); box-shadow: 0 14px 30px rgba(239, 117, 94, 0.14); }
+.hangul-card-char { font-size: 52px; font-weight: 800; line-height: 1.1; }
+.hangul-card-sound { font-size: 16px; font-weight: 800; color: var(--k-green); }
+.hangul-card-example { font-size: 13px; color: var(--k-muted); font-weight: 600; text-align: center; }
+.hangul-card-listen { position: absolute; top: 10px; right: 12px; font-size: 15px; opacity: 0.55; }
+.hangul-quiz-start { padding: 0 28px; font-size: 17px; }
+
+.hangul-quiz { display: grid; justify-items: center; gap: 14px; margin-top: 10px; text-align: center; }
+.hangul-quiz-count { font-weight: 800; color: var(--k-muted); margin: 0; }
+.hangul-quiz-prompt { font-size: 18px; font-weight: 700; margin: 0; }
+.hangul-quiz-char {
+  border: 0; background: var(--k-mint); border-radius: 24px; padding: 18px 44px;
+  font: inherit; font-size: 64px; font-weight: 800; color: var(--k-ink); cursor: pointer;
+}
+.hangul-quiz-char span { font-size: 22px; vertical-align: middle; }
+.hangul-listen-big {
+  width: 110px; height: 110px; border: 0; border-radius: 50%;
+  background: var(--k-mint); font-size: 48px; cursor: pointer;
+}
+.hangul-listen-again { border: 0; background: none; font: inherit; font-weight: 700; color: var(--k-green); cursor: pointer; }
+.hangul-quiz-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; width: min(560px, 100%); }
+.hangul-quiz-option {
+  min-height: 60px; padding: 12px; border: 1.5px solid rgba(20, 35, 33, 0.18); border-radius: 16px;
+  background: #fff; color: var(--k-ink); font: inherit; font-size: 18px; font-weight: 700; cursor: pointer;
+}
+.hangul-quiz-option:hover:not(:disabled) { border-color: var(--k-green); }
+.hangul-quiz-option.correct { border-color: var(--k-green); background: rgba(18, 75, 67, 0.10); }
+.hangul-quiz-option.wrong { border-color: var(--k-coral); background: rgba(239, 117, 94, 0.12); }
+.hangul-quiz-feedback { display: grid; justify-items: center; gap: 10px; }
+.hangul-quiz-feedback p { font-size: 17px; font-weight: 700; margin: 0; }
+.hangul-quiz-feedback .primary-cta { padding: 0 28px; }
+
+.hangul-result { display: grid; justify-items: center; gap: 8px; text-align: center; margin-top: 24px; }
+.hangul-result-icon { font-size: 56px; margin: 0; }
+.hangul-result h2 { margin: 0; font-size: 30px; }
+.hangul-result-score { font-size: 20px; font-weight: 800; color: var(--k-green); margin: 0 0 12px; }
+.hangul-result-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.hangul-result-actions button { padding: 0 24px; }
+
+@media (max-width: 560px) {
+  .hangul-entry-card { gap: 12px; padding: 16px; }
+  .hangul-entry-letters { font-size: 22px; }
+  .hangul-card-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+  .hangul-card-char { font-size: 42px; }
+  .hangul-quiz-char { font-size: 48px; padding: 14px 32px; }
+}
