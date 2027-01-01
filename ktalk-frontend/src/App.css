@@ -2172,7 +2172,38 @@ h3 > .bi-en {
 
 /* ---- 한글 왕초보 코스 ---- */
 .hangul-hero-cta { border: 1.5px solid var(--k-coral); color: #d85f49; }
-.hangul-entry { width: min(1180px, calc(100% - 32px)); margin: 0 auto; padding: 6px 0 4px; }
+.chat-hero-cta {
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 1.5px solid #3b82f6; color: #1d4ed8;
+}
+.chat-hero-cta img {
+  width: 30px; height: 30px; border-radius: 50%;
+  object-fit: cover; object-position: top; background: #fff; flex: 0 0 auto;
+}
+.entry-cards {
+  width: min(1180px, calc(100% - 32px)); margin: 0 auto; padding: 6px 0 4px;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+}
+.chat-entry-card {
+  display: flex; align-items: center; gap: 18px; width: 100%;
+  padding: 16px 24px; border: 1.5px solid #3b82f6; border-radius: 22px;
+  background: linear-gradient(135deg, #eff6ff 0%, #ffffff 60%, #dbeafe 130%);
+  color: var(--k-ink); font: inherit; text-align: left; cursor: pointer;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+.chat-entry-card:hover { transform: translateY(-3px); box-shadow: 0 20px 40px rgba(59, 130, 246, 0.18); }
+.chat-entry-img {
+  width: 64px; height: 64px; border-radius: 16px; flex: 0 0 auto;
+  object-fit: cover; object-position: top; background: #fff;
+}
+.chat-entry-arrow { font-size: 26px; font-weight: 800; color: #2563eb; }
+.chat-page { width: min(900px, calc(100% - 32px)); margin: 0 auto; padding: 20px 0 72px; }
+.chat-page-surface { margin-top: 10px; }
+@media (max-width: 760px) {
+  .entry-cards { grid-template-columns: 1fr; }
+  .chat-entry-card { gap: 12px; padding: 14px 16px; }
+  .chat-entry-img { width: 52px; height: 52px; }
+}
 .hangul-entry-card {
   display: flex; align-items: center; gap: 18px; width: 100%;
   padding: 20px 24px; border: 1.5px solid var(--k-coral); border-radius: 22px;

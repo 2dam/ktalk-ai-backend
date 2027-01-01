@@ -3,6 +3,7 @@ import axios from 'axios'
 import { AuthCard } from './WelcomeScreen'
 import TopikPage from './components/TopikPage'
 import HangulCourse from './components/HangulCourse'
+import CharacterChat from './components/CharacterChat'
 import LearningNavigation from './components/LearningNavigation'
 import RecommendedChannels from './components/RecommendedChannels'
 import InstallButton from './components/InstallButton'
@@ -331,6 +332,13 @@ function App() {
 
       {route === '/hangul' ? (
         <HangulCourse onBack={() => navigateTo('/')} />
+      ) : route === '/chat' ? (
+        <main className="chat-page">
+          <button type="button" className="hangul-back" onClick={() => navigateTo('/')}>← <Bi en="Back to home">첫 화면으로</Bi></button>
+          <div className="tool-surface glass-card chat-page-surface">
+            <CharacterChat />
+          </div>
+        </main>
       ) : route === '/topik' ? (
         <TopikPage
           initialView={topikInitialView}
@@ -361,6 +369,10 @@ function App() {
               </button>
               <button className="secondary-cta hangul-hero-cta" type="button" onClick={() => navigateTo('/hangul')}>
                 <Bi k="hangulCta">ㄱㄴㄷ 한글 왕초보 코스</Bi>
+              </button>
+              <button className="secondary-cta chat-hero-cta" type="button" onClick={() => navigateTo('/chat')}>
+                <img src="/character/dokev-wave.webp" alt="" aria-hidden="true" />
+                <span><Bi k="chatCta">도깨비와 대화하기</Bi></span>
               </button>
             </div>
             <div className="trust-row" aria-label="핵심 기능">
@@ -419,7 +431,7 @@ function App() {
           </aside>
         </section>
 
-        <section className="hangul-entry" aria-label="한글 왕초보 코스">
+        <section className="entry-cards" aria-label="바로 시작하기">
           <button type="button" className="hangul-entry-card" onClick={() => navigateTo('/hangul')}>
             <span className="hangul-entry-letters" aria-hidden="true">ㄱ ㄴ ㄷ ㄹ</span>
             <span className="hangul-entry-copy">
@@ -427,6 +439,14 @@ function App() {
               <small><Bi k="hangulCardDesc">ㄱㄴㄷㄹ 가나다라부터 첫 단어까지 5단계, 로그인 없이 바로 시작</Bi></small>
             </span>
             <span className="hangul-entry-arrow" aria-hidden="true">→</span>
+          </button>
+          <button type="button" className="chat-entry-card" onClick={() => navigateTo('/chat')}>
+            <img className="chat-entry-img" src="/character/dokev-wave.webp" alt="" aria-hidden="true" />
+            <span className="hangul-entry-copy">
+              <strong><Bi k="chatCardTitle">도깨비와 음성으로 대화해보세요</Bi></strong>
+              <small><Bi k="chatCardDesc">말하고 싶은 내용을 말하면 실제 K-POP·드라마 표현으로 찾아줘요</Bi></small>
+            </span>
+            <span className="chat-entry-arrow" aria-hidden="true">→</span>
           </button>
         </section>
 
