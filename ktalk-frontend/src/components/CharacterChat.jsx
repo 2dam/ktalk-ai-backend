@@ -15,7 +15,7 @@ const POSES = {
 // 선택한 보조 언어 -> 음성인식 언어 코드
 const SPEECH_LANGS = {
   ko: 'ko-KR', en: 'en-US', vi: 'vi-VN', id: 'id-ID',
-  th: 'th-TH', zh: 'zh-CN', ja: 'ja-JP',
+  th: 'th-TH', zh: 'zh-CN', ja: 'ja-JP', es: 'es-MX', pt: 'pt-BR',
 }
 
 function speak(text, onEnd) {
@@ -321,6 +321,7 @@ function CharacterChat() {
             <option value="zh">中文</option>
             <option value="es">Español</option>
             <option value="vi">Tiếng Việt</option>
+            <option value="pt">Português (Brasil)</option>
           </select>
           <input
               ref={inputRef}

@@ -7,7 +7,7 @@ import { useEnglishHint } from '../englishHintContext'
 
 const STORAGE_KEY = 'ktalk.hangul.v1'
 
-// 발음 표기: 영어 로마자(roman)와 베트남어식 안내(vi). 다른 언어는 로마자를 기본으로 쓴다.
+// 발음 표기: 영어 로마자(roman), 베트남어식 안내(vi), 스페인어·포르투갈어 안내(GUIDE_ES/PT). 다른 언어는 로마자를 기본으로 쓴다.
 // speak: 음성으로 읽어줄 음절/단어 (자모 단독으로는 TTS가 제대로 읽지 못한다)
 const VOWELS = [
   { char: 'ㅏ', roman: 'a', vi: 'a (như "ba")', speak: '아', example: '아기', exEn: 'baby', exVi: 'em bé' },
@@ -94,10 +94,66 @@ const WORDS = [
   { char: '시간', roman: 'sigan', vi: 'thời gian', speak: '시간', example: '시간', exEn: 'time', exVi: 'thời gian' },
 ]
 
+// 스페인어·브라질 포르투갈어 발음 안내와 예시 단어 뜻 (AI 초안, 원어민 검수 전).
+// 로마자와 같은 소리는 roman을 그대로 쓰고, 다른 것만 여기에 둔다.
+const GUIDE_ES = {
+  'ㅓ': 'eo (o abierta)', 'ㅕ': 'yeo', 'ㅡ': 'eu (sin equivalente)',
+  'ㄱ': 'g / k suave', 'ㄷ': 'd / t suave', 'ㄹ': 'r suave / l', 'ㅂ': 'b / p suave',
+  'ㅇ': 'silenciosa / -ng', 'ㅈ': 'ch suave', 'ㅊ': 'ch fuerte', 'ㅋ': 'k fuerte',
+  'ㅌ': 't fuerte', 'ㅍ': 'p fuerte', 'ㅎ': 'j suave',
+  '자': 'cha suave', '차': 'cha fuerte', '카': 'ka fuerte', '타': 'ta fuerte', '파': 'pa fuerte', '하': 'ja suave',
+}
+const GUIDE_PT = {
+  'ㅓ': 'eo (ó aberto)', 'ㅕ': 'yeo', 'ㅡ': 'eu (sem equivalente)',
+  'ㄱ': 'g / k suave', 'ㄷ': 'd / t suave', 'ㄹ': 'r suave / l', 'ㅂ': 'b / p suave',
+  'ㅇ': 'silencioso / -ng', 'ㅈ': 'dj suave', 'ㅊ': 'tch forte', 'ㅋ': 'k forte',
+  'ㅌ': 't forte', 'ㅍ': 'p forte', 'ㅎ': 'r aspirado',
+  '자': 'dja suave', '차': 'tcha forte', '카': 'ka forte', '타': 'ta forte', '파': 'pa forte', '하': 'ra aspirado',
+}
+// 예시 단어 뜻: example 단어 기준 (같은 단어는 뜻이 같음)
+const MEANING_ES = {
+  '아기': 'bebé', '야구': 'béisbol', '어머니': 'madre', '여자': 'mujer', '오이': 'pepino',
+  '요리': 'cocina / comida', '우유': 'leche', '휴지': 'pañuelo de papel', '음식': 'comida', '이름': 'nombre',
+  '가방': 'bolso / mochila', '나무': 'árbol', '다리': 'pierna / puente', '라면': 'ramyeon (fideos instantáneos)',
+  '모자': 'gorra / sombrero', '바나나': 'banana', '사과': 'manzana', '아이': 'niño', '자동차': 'coche',
+  '치마': 'falda', '커피': 'café', '토마토': 'tomate', '피자': 'pizza', '하늘': 'cielo',
+  '가다': 'ir', '나라': 'país', '마을': 'pueblo', '바다': 'mar', '사람': 'persona', '자리': 'lugar / asiento',
+  '카드': 'tarjeta', '타다': 'subir / montar', '파도': 'ola',
+  '밥': 'arroz / comida', '집': 'casa', '책': 'libro', '물': 'agua', '산': 'montaña', '강': 'río',
+  '문': 'puerta', '손': 'mano', '눈': 'ojo / nieve', '입': 'boca', '옷': 'ropa', '길': 'camino',
+  '학교': 'escuela', '친구': 'amigo', '선생님': 'profesor', '학생': 'estudiante', '시장': 'mercado',
+  '버스': 'autobús', '지하철': 'metro', '병원': 'hospital', '약국': 'farmacia', '돈': 'dinero', '시간': 'tiempo',
+}
+const MEANING_PT = {
+  '아기': 'bebê', '야구': 'beisebol', '어머니': 'mãe', '여자': 'mulher', '오이': 'pepino',
+  '요리': 'culinária / comida', '우유': 'leite', '휴지': 'lenço de papel', '음식': 'comida', '이름': 'nome',
+  '가방': 'bolsa / mochila', '나무': 'árvore', '다리': 'perna / ponte', '라면': 'ramyeon (macarrão instantâneo)',
+  '모자': 'boné / chapéu', '바나나': 'banana', '사과': 'maçã', '아이': 'criança', '자동차': 'carro',
+  '치마': 'saia', '커피': 'café', '토마토': 'tomate', '피자': 'pizza', '하늘': 'céu',
+  '가다': 'ir', '나라': 'país', '마을': 'vila / aldeia', '바다': 'mar', '사람': 'pessoa', '자리': 'lugar / assento',
+  '카드': 'cartão', '타다': 'andar / pegar', '파도': 'onda',
+  '밥': 'arroz / refeição', '집': 'casa', '책': 'livro', '물': 'água', '산': 'montanha', '강': 'rio',
+  '문': 'porta', '손': 'mão', '눈': 'olho / neve', '입': 'boca', '옷': 'roupa', '길': 'caminho',
+  '학교': 'escola', '친구': 'amigo', '선생님': 'professor', '학생': 'aluno', '시장': 'mercado',
+  '버스': 'ônibus', '지하철': 'metrô', '병원': 'hospital', '약국': 'farmácia', '돈': 'dinheiro', '시간': 'tempo',
+}
+function guideOf(item, lang) {
+  if (lang === 'vi') return item.vi
+  if (lang === 'es') return GUIDE_ES[item.char] || item.roman
+  if (lang === 'pt') return GUIDE_PT[item.char] || item.roman
+  return item.roman
+}
+function meaningOf(item, lang) {
+  if (lang === 'vi') return item.exVi
+  if (lang === 'es') return MEANING_ES[item.example] || item.exEn
+  if (lang === 'pt') return MEANING_PT[item.example] || item.exEn
+  return item.exEn
+}
+
 const LESSONS = [
   {
     id: 'vowels', step: 1, items: VOWELS,
-    title: { ko: '모음 10개', en: '10 Vowels', vi: '10 nguyên âm', id: '10 Vokal', th: 'สระ 10 ตัว', zh: '10个元音', ja: '母音10個' },
+    title: { ko: '모음 10개', en: '10 Vowels', vi: '10 nguyên âm', id: '10 Vokal', th: 'สระ 10 ตัว', zh: '10个元音', ja: '母音10個', es: '10 vocales', pt: '10 vogais' },
     desc: {
       ko: '한글의 소리는 모음에서 시작해요. 카드를 눌러 소리를 들어보세요.',
       en: 'Korean sounds start with vowels. Tap a card to hear the sound.',
@@ -106,11 +162,13 @@ const LESSONS = [
       th: 'เสียงภาษาเกาหลีเริ่มจากสระ แตะการ์ดเพื่อฟังเสียง',
       zh: '韩语的声音从元音开始。点击卡片听发音。',
       ja: '韓国語の音は母音から始まります。カードを押して音を聞きましょう。',
+      es: 'Los sonidos del coreano empiezan con las vocales. Toca una tarjeta para escuchar.',
+      pt: 'Os sons do coreano começam com as vogais. Toque num cartão para ouvir.',
     },
   },
   {
     id: 'consonants', step: 2, items: CONSONANTS,
-    title: { ko: '자음 14개', en: '14 Consonants', vi: '14 phụ âm', id: '14 Konsonan', th: 'พยัญชนะ 14 ตัว', zh: '14个辅音', ja: '子音14個' },
+    title: { ko: '자음 14개', en: '14 Consonants', vi: '14 phụ âm', id: '14 Konsonan', th: 'พยัญชนะ 14 ตัว', zh: '14个辅音', ja: '子音14個', es: '14 consonantes', pt: '14 consoantes' },
     desc: {
       ko: 'ㄱㄴㄷㄹ부터 ㅎ까지. 예시 음절과 함께 들어보세요.',
       en: 'From ㄱ to ㅎ. Listen with the example syllable.',
@@ -119,11 +177,13 @@ const LESSONS = [
       th: 'ตั้งแต่ ㄱ ถึง ㅎ ฟังพร้อมพยางค์ตัวอย่าง',
       zh: '从ㄱ到ㅎ。结合示例音节一起听。',
       ja: 'ㄱからㅎまで。例の音節と一緒に聞きましょう。',
+      es: 'De ㄱ a ㅎ. Escucha con la sílaba de ejemplo.',
+      pt: 'De ㄱ a ㅎ. Ouça com a sílaba de exemplo.',
     },
   },
   {
     id: 'syllables', step: 3, items: SYLLABLES,
-    title: { ko: '가나다라 음절 조합', en: 'Building Syllables (가나다라)', vi: 'Ghép âm tiết 가나다라', id: 'Merangkai Suku Kata 가나다라', th: 'ผสมพยางค์ 가나다라', zh: '音节组合 가나다라', ja: '音節の組み合わせ 가나다라' },
+    title: { ko: '가나다라 음절 조합', en: 'Building Syllables (가나다라)', vi: 'Ghép âm tiết 가나다라', id: 'Merangkai Suku Kata 가나다라', th: 'ผสมพยางค์ 가나다라', zh: '音节组合 가나다라', ja: '音節の組み合わせ 가나다라', es: 'Formar sílabas (가나다라)', pt: 'Formando sílabas (가나다라)' },
     desc: {
       ko: '자음 + 모음 = 한 글자. ㄱ + ㅏ = 가, ㄴ + ㅏ = 나. 이 원리 하나로 모든 글자를 읽을 수 있어요.',
       en: 'Consonant + vowel = one letter. ㄱ + ㅏ = 가, ㄴ + ㅏ = 나. This one rule lets you read every letter.',
@@ -132,11 +192,13 @@ const LESSONS = [
       th: 'พยัญชนะ + สระ = หนึ่งตัวอักษร ㄱ + ㅏ = 가, ㄴ + ㅏ = 나 หลักการเดียวอ่านได้ทุกตัว',
       zh: '辅音 + 元音 = 一个字。ㄱ + ㅏ = 가，ㄴ + ㅏ = 나。掌握这一个原理就能读所有字。',
       ja: '子音 + 母音 = 一文字。ㄱ + ㅏ = 가、ㄴ + ㅏ = 나。この原理ひとつで全ての文字が読めます。',
+      es: 'Consonante + vocal = una letra. ㄱ + ㅏ = 가, ㄴ + ㅏ = 나. Con esta regla puedes leer todas las letras.',
+      pt: 'Consoante + vogal = uma letra. ㄱ + ㅏ = 가, ㄴ + ㅏ = 나. Com esta regra você lê todas as letras.',
     },
   },
   {
     id: 'batchim', step: 4, items: BATCHIM,
-    title: { ko: '받침 기초', en: 'Final Consonants (받침)', vi: 'Phụ âm cuối (받침)', id: 'Konsonan Akhir (받침)', th: 'ตัวสะกดพื้นฐาน (받침)', zh: '收音基础 (받침)', ja: 'パッチム基礎' },
+    title: { ko: '받침 기초', en: 'Final Consonants (받침)', vi: 'Phụ âm cuối (받침)', id: 'Konsonan Akhir (받침)', th: 'ตัวสะกดพื้นฐาน (받침)', zh: '收音基础 (받침)', ja: 'パッチム基礎', es: 'Consonantes finales (받침)', pt: 'Consoantes finais (받침)' },
     desc: {
       ko: '글자 아래에 자음이 하나 더 붙으면 받침이에요. 밥 = 바 + ㅂ. 끝소리를 짧게 끊어 읽어요.',
       en: 'A consonant under the letter is a final consonant (받침). 밥 = 바 + ㅂ. The ending sound is short and cut off.',
@@ -145,11 +207,13 @@ const LESSONS = [
       th: 'พยัญชนะใต้ตัวอักษรคือตัวสะกด (받침) 밥 = 바 + ㅂ เสียงท้ายสั้นและตัดจบ',
       zh: '字下面的辅音叫收音（받침）。밥 = 바 + ㅂ。尾音短促收住。',
       ja: '文字の下に付く子音がパッチムです。밥 = 바 + ㅂ。終わりの音は短く切って読みます。',
+      es: 'Una consonante debajo de la letra es consonante final (받침). 밥 = 바 + ㅂ. El sonido final es corto y cortado.',
+      pt: 'Uma consoante embaixo da letra é consoante final (받침). 밥 = 바 + ㅂ. O som final é curto e cortado.',
     },
   },
   {
     id: 'words', step: 5, items: WORDS,
-    title: { ko: '첫 단어 읽기 20개', en: 'Read Your First 20 Words', vi: 'Đọc 20 từ đầu tiên', id: 'Baca 20 Kata Pertamamu', th: 'อ่านคำแรก 20 คำ', zh: '读第一批20个单词', ja: '最初の単語20個を読む' },
+    title: { ko: '첫 단어 읽기 20개', en: 'Read Your First 20 Words', vi: 'Đọc 20 từ đầu tiên', id: 'Baca 20 Kata Pertamamu', th: 'อ่านคำแรก 20 คำ', zh: '读第一批20个单词', ja: '最初の単語20個を読む', es: 'Lee tus primeras 20 palabras', pt: 'Leia suas primeiras 20 palavras' },
     desc: {
       ko: '생활에서 매일 쓰는 단어예요. 글자를 보고 먼저 읽어본 뒤 소리를 확인하세요.',
       en: 'Everyday words. Try reading each one first, then check the sound.',
@@ -158,12 +222,14 @@ const LESSONS = [
       th: 'คำที่ใช้ทุกวัน ลองอ่านก่อนแล้วค่อยฟังเสียงตรวจ',
       zh: '日常生活中每天用的词。先试着读，再听声音确认。',
       ja: '毎日使う生活単語です。まず読んでみてから音を確認しましょう。',
+      es: 'Palabras de cada día. Intenta leerlas primero y luego escucha el sonido.',
+      pt: 'Palavras do dia a dia. Tente ler primeiro e depois ouça o som.',
     },
   },
 ]
 
 const UI = {
-  courseTitle: { ko: '한글 왕초보 코스', en: 'Hangul for Absolute Beginners', vi: 'Khóa Hangul cho người mới bắt đầu', id: 'Kursus Hangul untuk Pemula', th: 'คอร์สฮันกึลสำหรับมือใหม่', zh: '韩文字母零基础课程', ja: 'ハングル超入門コース' },
+  courseTitle: { ko: '한글 왕초보 코스', en: 'Hangul for Absolute Beginners', vi: 'Khóa Hangul cho người mới bắt đầu', id: 'Kursus Hangul untuk Pemula', th: 'คอร์สฮันกึลสำหรับมือใหม่', zh: '韩文字母零基础课程', ja: 'ハングル超入門コース', es: 'Hangul para principiantes absolutos', pt: 'Hangul para iniciantes absolutos' },
   courseDesc: {
     ko: 'ㄱㄴㄷㄹ 가나다라부터 첫 단어까지, 5단계로 한글을 읽게 돼요. 로그인 없이 바로 시작하세요.',
     en: 'From ㄱㄴㄷㄹ and 가나다라 to your first words — read Hangul in 5 steps. No login needed.',
@@ -172,26 +238,28 @@ const UI = {
     th: 'จาก ㄱㄴㄷㄹ และ 가나다라 ถึงคำแรกของคุณ อ่านฮันกึลได้ใน 5 ขั้น ไม่ต้องเข้าสู่ระบบ',
     zh: '从ㄱㄴㄷㄹ、가나다라到第一批单词，5步学会读韩文字母。无需登录。',
     ja: 'ㄱㄴㄷㄹ、가나다라から最初の単語まで、5ステップでハングルが読めるようになります。ログイン不要。',
+    es: 'De ㄱㄴㄷㄹ y 가나다라 a tus primeras palabras: lee Hangul en 5 pasos. Sin registro.',
+    pt: 'De ㄱㄴㄷㄹ e 가나다라 às suas primeiras palavras: leia Hangul em 5 passos. Sem cadastro.',
   },
-  step: { ko: '단계', en: 'Step', vi: 'Bước', id: 'Tahap', th: 'ขั้นที่', zh: '第', ja: 'ステップ' },
-  done: { ko: '완료', en: 'Done', vi: 'Hoàn thành', id: 'Selesai', th: 'เสร็จแล้ว', zh: '完成', ja: '完了' },
-  start: { ko: '시작하기', en: 'Start', vi: 'Bắt đầu', id: 'Mulai', th: 'เริ่มเลย', zh: '开始', ja: '始める' },
-  again: { ko: '다시 하기', en: 'Do it again', vi: 'Học lại', id: 'Ulangi', th: 'ทำอีกครั้ง', zh: '再学一次', ja: 'もう一度' },
-  backToList: { ko: '← 코스 목록', en: '← Course list', vi: '← Danh sách khóa học', id: '← Daftar kursus', th: '← รายการคอร์ส', zh: '← 课程列表', ja: '← コース一覧' },
-  tapToListen: { ko: '카드를 누르면 소리가 나와요', en: 'Tap a card to hear the sound', vi: 'Nhấn vào thẻ để nghe âm thanh', id: 'Ketuk kartu untuk mendengar bunyinya', th: 'แตะการ์ดเพื่อฟังเสียง', zh: '点击卡片听声音', ja: 'カードを押すと音が出ます' },
-  quizStart: { ko: '퀴즈 풀기 →', en: 'Take the quiz →', vi: 'Làm bài kiểm tra →', id: 'Ikuti kuis →', th: 'ทำแบบทดสอบ →', zh: '做测验 →', ja: 'クイズに挑戦 →' },
-  quizWhichSound: { ko: '이 글자의 소리는?', en: 'How does this letter sound?', vi: 'Chữ này đọc thế nào?', id: 'Bagaimana bunyi huruf ini?', th: 'ตัวอักษรนี้ออกเสียงอย่างไร?', zh: '这个字怎么读？', ja: 'この文字の音は？' },
-  quizWhichMeaning: { ko: '이 단어의 뜻은?', en: 'What does this word mean?', vi: 'Từ này nghĩa là gì?', id: 'Apa arti kata ini?', th: 'คำนี้แปลว่าอะไร?', zh: '这个词是什么意思？', ja: 'この単語の意味は？' },
-  quizListen: { ko: '소리를 듣고 글자를 고르세요', en: 'Listen and choose the letter', vi: 'Nghe và chọn chữ đúng', id: 'Dengarkan dan pilih hurufnya', th: 'ฟังเสียงแล้วเลือกตัวอักษร', zh: '听声音，选出正确的字', ja: '音を聞いて文字を選んでください' },
-  listenAgain: { ko: '🔊 다시 듣기', en: '🔊 Listen again', vi: '🔊 Nghe lại', id: '🔊 Dengarkan lagi', th: '🔊 ฟังอีกครั้ง', zh: '🔊 再听一次', ja: '🔊 もう一度聞く' },
-  correct: { ko: '정답이에요! 🎉', en: 'Correct! 🎉', vi: 'Đúng rồi! 🎉', id: 'Benar! 🎉', th: 'ถูกต้อง! 🎉', zh: '答对了！🎉', ja: '正解です！🎉' },
-  wrong: { ko: '아쉬워요. 정답은', en: 'Not quite. The answer is', vi: 'Chưa đúng. Đáp án là', id: 'Belum tepat. Jawabannya', th: 'ยังไม่ถูก คำตอบคือ', zh: '差一点。正确答案是', ja: '惜しい。正解は' },
-  next: { ko: '다음 →', en: 'Next →', vi: 'Tiếp theo →', id: 'Berikutnya →', th: 'ต่อไป →', zh: '下一题 →', ja: '次へ →' },
-  result: { ko: '레슨 완료!', en: 'Lesson complete!', vi: 'Hoàn thành bài học!', id: 'Pelajaran selesai!', th: 'เรียนจบแล้ว!', zh: '课程完成！', ja: 'レッスン完了！' },
-  score: { ko: '점수', en: 'Score', vi: 'Điểm', id: 'Skor', th: 'คะแนน', zh: '得分', ja: 'スコア' },
-  nextLesson: { ko: '다음 단계 →', en: 'Next step →', vi: 'Bước tiếp theo →', id: 'Tahap berikutnya →', th: 'ขั้นต่อไป →', zh: '下一步 →', ja: '次のステップ →' },
-  retryQuiz: { ko: '퀴즈 다시 풀기', en: 'Retry the quiz', vi: 'Làm lại bài kiểm tra', id: 'Ulangi kuis', th: 'ทำแบบทดสอบอีกครั้ง', zh: '重新做测验', ja: 'クイズをもう一度' },
-  progress: { ko: '진행', en: 'Progress', vi: 'Tiến độ', id: 'Progres', th: 'ความก้าวหน้า', zh: '进度', ja: '進捗' },
+  step: { ko: '단계', en: 'Step', vi: 'Bước', id: 'Tahap', th: 'ขั้นที่', zh: '第', ja: 'ステップ', es: 'Paso', pt: 'Passo' },
+  done: { ko: '완료', en: 'Done', vi: 'Hoàn thành', id: 'Selesai', th: 'เสร็จแล้ว', zh: '完成', ja: '完了', es: 'Hecho', pt: 'Concluído' },
+  start: { ko: '시작하기', en: 'Start', vi: 'Bắt đầu', id: 'Mulai', th: 'เริ่มเลย', zh: '开始', ja: '始める', es: 'Empezar', pt: 'Começar' },
+  again: { ko: '다시 하기', en: 'Do it again', vi: 'Học lại', id: 'Ulangi', th: 'ทำอีกครั้ง', zh: '再学一次', ja: 'もう一度', es: 'Repetir', pt: 'Refazer' },
+  backToList: { ko: '← 코스 목록', en: '← Course list', vi: '← Danh sách khóa học', id: '← Daftar kursus', th: '← รายการคอร์ส', zh: '← 课程列表', ja: '← コース一覧', es: '← Lista de cursos', pt: '← Lista de cursos' },
+  tapToListen: { ko: '카드를 누르면 소리가 나와요', en: 'Tap a card to hear the sound', vi: 'Nhấn vào thẻ để nghe âm thanh', id: 'Ketuk kartu untuk mendengar bunyinya', th: 'แตะการ์ดเพื่อฟังเสียง', zh: '点击卡片听声音', ja: 'カードを押すと音が出ます', es: 'Toca una tarjeta para escuchar', pt: 'Toque num cartão para ouvir' },
+  quizStart: { ko: '퀴즈 풀기 →', en: 'Take the quiz →', vi: 'Làm bài kiểm tra →', id: 'Ikuti kuis →', th: 'ทำแบบทดสอบ →', zh: '做测验 →', ja: 'クイズに挑戦 →', es: 'Hacer el quiz →', pt: 'Fazer o quiz →' },
+  quizWhichSound: { ko: '이 글자의 소리는?', en: 'How does this letter sound?', vi: 'Chữ này đọc thế nào?', id: 'Bagaimana bunyi huruf ini?', th: 'ตัวอักษรนี้ออกเสียงอย่างไร?', zh: '这个字怎么读？', ja: 'この文字の音は？', es: '¿Cómo suena esta letra?', pt: 'Como soa esta letra?' },
+  quizWhichMeaning: { ko: '이 단어의 뜻은?', en: 'What does this word mean?', vi: 'Từ này nghĩa là gì?', id: 'Apa arti kata ini?', th: 'คำนี้แปลว่าอะไร?', zh: '这个词是什么意思？', ja: 'この単語の意味は？', es: '¿Qué significa esta palabra?', pt: 'O que significa esta palavra?' },
+  quizListen: { ko: '소리를 듣고 글자를 고르세요', en: 'Listen and choose the letter', vi: 'Nghe và chọn chữ đúng', id: 'Dengarkan dan pilih hurufnya', th: 'ฟังเสียงแล้วเลือกตัวอักษร', zh: '听声音，选出正确的字', ja: '音を聞いて文字を選んでください', es: 'Escucha y elige la letra', pt: 'Ouça e escolha a letra' },
+  listenAgain: { ko: '🔊 다시 듣기', en: '🔊 Listen again', vi: '🔊 Nghe lại', id: '🔊 Dengarkan lagi', th: '🔊 ฟังอีกครั้ง', zh: '🔊 再听一次', ja: '🔊 もう一度聞く', es: '🔊 Escuchar de nuevo', pt: '🔊 Ouvir de novo' },
+  correct: { ko: '정답이에요! 🎉', en: 'Correct! 🎉', vi: 'Đúng rồi! 🎉', id: 'Benar! 🎉', th: 'ถูกต้อง! 🎉', zh: '答对了！🎉', ja: '正解です！🎉', es: '¡Correcto! 🎉', pt: 'Correto! 🎉' },
+  wrong: { ko: '아쉬워요. 정답은', en: 'Not quite. The answer is', vi: 'Chưa đúng. Đáp án là', id: 'Belum tepat. Jawabannya', th: 'ยังไม่ถูก คำตอบคือ', zh: '差一点。正确答案是', ja: '惜しい。正解は', es: 'Casi. La respuesta es', pt: 'Quase. A resposta é' },
+  next: { ko: '다음 →', en: 'Next →', vi: 'Tiếp theo →', id: 'Berikutnya →', th: 'ต่อไป →', zh: '下一题 →', ja: '次へ →', es: 'Siguiente →', pt: 'Próxima →' },
+  result: { ko: '레슨 완료!', en: 'Lesson complete!', vi: 'Hoàn thành bài học!', id: 'Pelajaran selesai!', th: 'เรียนจบแล้ว!', zh: '课程完成！', ja: 'レッスン完了！', es: '¡Lección completa!', pt: 'Lição concluída!' },
+  score: { ko: '점수', en: 'Score', vi: 'Điểm', id: 'Skor', th: 'คะแนน', zh: '得分', ja: 'スコア', es: 'Puntuación', pt: 'Pontuação' },
+  nextLesson: { ko: '다음 단계 →', en: 'Next step →', vi: 'Bước tiếp theo →', id: 'Tahap berikutnya →', th: 'ขั้นต่อไป →', zh: '下一步 →', ja: '次のステップ →', es: 'Siguiente paso →', pt: 'Próximo passo →' },
+  retryQuiz: { ko: '퀴즈 다시 풀기', en: 'Retry the quiz', vi: 'Làm lại bài kiểm tra', id: 'Ulangi kuis', th: 'ทำแบบทดสอบอีกครั้ง', zh: '重新做测验', ja: 'クイズをもう一度', es: 'Repetir el quiz', pt: 'Refazer o quiz' },
+  progress: { ko: '진행', en: 'Progress', vi: 'Tiến độ', id: 'Progres', th: 'ความก้าวหน้า', zh: '进度', ja: '進捗', es: 'Progreso', pt: 'Progresso' },
 }
 
 function t(dict, lang) {
@@ -236,9 +304,9 @@ function buildQuiz(lesson, lang) {
     const distractors = shuffle(lesson.items.filter((it) => it.char !== item.char)).slice(0, 3)
     const type = lesson.id === 'words' && idx % 3 === 2 ? 'meaning' : (idx % 2 === 0 ? 'sound' : 'listen')
     const labelOf = (it) => {
-      if (type === 'meaning') return lang === 'vi' ? it.exVi : it.exEn
+      if (type === 'meaning') return meaningOf(it, lang)
       if (type === 'listen') return it.char
-      return lang === 'vi' ? it.vi : it.roman
+      return guideOf(it, lang)
     }
     return {
       type,
@@ -350,9 +418,9 @@ export default function HangulCourse({ onBack }) {
             {lesson.items.map((item) => (
               <button type="button" key={item.char} className="hangul-card" onClick={() => speak(item.speak)}>
                 <span className="hangul-card-char">{item.char}</span>
-                <span className="hangul-card-sound">{lang === 'vi' ? item.vi : item.roman}</span>
+                <span className="hangul-card-sound">{guideOf(item, lang)}</span>
                 <span className="hangul-card-example">
-                  {item.example} · {lang === 'vi' ? item.exVi : item.exEn}
+                  {item.example} · {meaningOf(item, lang)}
                 </span>
                 <span className="hangul-card-listen" aria-hidden="true">🔊</span>
               </button>
@@ -410,7 +478,7 @@ export default function HangulCourse({ onBack }) {
               <p>
                 {picked.char === question.item.char
                   ? t(UI.correct, lang)
-                  : `${t(UI.wrong, lang)} ${question.type === 'listen' ? question.item.char : (lang === 'vi' ? question.item.vi : question.item.roman)} (${question.item.char})`}
+                  : `${t(UI.wrong, lang)} ${question.type === 'listen' ? question.item.char : guideOf(question.item, lang)} (${question.item.char})`}
               </p>
               <button type="button" className="primary-cta" onClick={nextQuestion}>{t(UI.next, lang)}</button>
             </div>

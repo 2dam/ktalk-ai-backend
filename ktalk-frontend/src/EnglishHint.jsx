@@ -21,7 +21,7 @@ function readInitial() {
 
 const SUGGESTED_LABEL = {
   ko: '추천', en: 'Suggested', vi: 'Gợi ý', id: 'Disarankan',
-  th: 'แนะนำ', zh: '推荐', ja: 'おすすめ',
+  th: 'แนะนำ', zh: '推荐', ja: 'おすすめ', es: 'Sugerido', pt: 'Sugerido',
 }
 const CHANGE_LATER_LABEL = {
   ko: '상단 🌐 메뉴에서 언제든 바꿀 수 있어요.',
@@ -31,6 +31,8 @@ const CHANGE_LATER_LABEL = {
   th: 'เปลี่ยนได้ตลอดเวลาที่เมนู 🌐 ด้านบน',
   zh: '可随时在上方🌐菜单中更改。',
   ja: '上の🌐メニューからいつでも変更できます。',
+  es: 'Puedes cambiarlo cuando quieras en el menú 🌐 de arriba.',
+  pt: 'Você pode mudar quando quiser no menu 🌐 acima.',
 }
 
 export function EnglishHintProvider({ children }) {
@@ -54,7 +56,7 @@ export function EnglishHintProvider({ children }) {
     setShowLangModal(false)
   }, [setLang, initial.suggested])
 
-  useEffect(() => { document.documentElement.lang = lang }, [lang])
+  useEffect(() => { document.documentElement.lang = lang === 'pt' ? 'pt-BR' : lang }, [lang])
 
   useEffect(() => {
     if (!showLangModal) return undefined
